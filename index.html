@@ -354,6 +354,35 @@
     #job-priority-app .focus-countdown.mini .focus-countdown-mini{display:block}
     @media(max-width:700px){#job-priority-app .focus-countdown{top:120px;right:10px}#job-priority-app .focus-countdown-shell{width:min(470px,calc(100vw - 20px))}#job-priority-app .focus-countdown-digits{font-size:31px}#job-priority-app .focus-countdown.compact,#job-priority-app .focus-countdown.mini{right:10px!important;bottom:10px!important}}
     @media(prefers-reduced-motion:reduce){#job-priority-app .focus-countdown-timer.final-minute .focus-countdown-digits,#job-priority-app .focus-countdown-timer.expired .focus-countdown-digits{animation:none}}
+    #job-priority-app .focus-countdown-shell{width:520px}
+    #job-priority-app .focus-countdown-face{padding:13px 16px 15px}
+    #job-priority-app .focus-countdown-status{color:#d99a53}
+    #job-priority-app .focus-countdown-timers{gap:6px}
+    #job-priority-app .focus-countdown-timer{grid-template-columns:88px minmax(0,1fr);padding:7px 10px}
+    #job-priority-app .focus-countdown-digits{color:#f0a153;text-shadow:0 0 4px rgba(240,161,83,.55),0 0 14px rgba(220,119,41,.25)}
+    #job-priority-app .focus-countdown-timer.expired .focus-countdown-digits{animation:none}
+    #job-priority-app .focus-countdown-timer.just-expired .focus-countdown-digits{animation:focusCountdownExpired .55s steps(2,end) 6}
+    #job-priority-app .focus-countdown-timer.expired-settled .focus-countdown-digits{color:#e9a15b;text-shadow:0 0 3px rgba(220,145,78,.35);filter:none;opacity:1}
+    #job-priority-app .focus-countdown-overtime .focus-countdown-digits{color:#d4d0cb;text-shadow:none}
+    #job-priority-app .focus-countdown-target-controls{margin-top:10px}
+    #job-priority-app .focus-countdown-presets{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+    #job-priority-app .focus-countdown-presets button{min-height:27px;padding:4px 8px;border:1px solid #59402e;border-radius:7px;background:#241a14;color:#e8c19b;font-size:9px;font-weight:800}
+    #job-priority-app .focus-countdown-presets button.active{background:#9b5a25;border-color:#d18a45;color:#fff}
+    #job-priority-app .focus-countdown-slider-label{display:flex;justify-content:space-between;margin:0 3px 2px;color:#c8b7a8;font-size:9px;font-weight:800}
+    #job-priority-app .focus-countdown-slider-label span:last-child{color:#f0a153;font-variant-numeric:tabular-nums}
+    #job-priority-app .focus-countdown-slider-wrap{padding:0 4px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(8.333% - 1px),#8a633f calc(8.333% - 1px),#8a633f 8.333%) center/100% 13px no-repeat}
+    #job-priority-app #focusCountdownSlider{display:block;width:100%;height:22px;margin:0;appearance:none;background:transparent;cursor:pointer}
+    #job-priority-app #focusCountdownSlider::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(90deg,#9c5929,#dc9a50)}
+    #job-priority-app #focusCountdownSlider::-moz-range-track{height:5px;border-radius:99px;background:linear-gradient(90deg,#9c5929,#dc9a50)}
+    #job-priority-app #focusCountdownSlider::-webkit-slider-thumb{appearance:none;width:0;height:0;margin-top:-13px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #f2a04f;filter:drop-shadow(0 1px 2px #000)}
+    #job-priority-app #focusCountdownSlider::-moz-range-thumb{width:0;height:0;border:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #f2a04f;background:transparent;filter:drop-shadow(0 1px 2px #000)}
+    #job-priority-app .focus-countdown-slider-ends{display:flex;justify-content:space-between;margin:1px 3px 0;color:#927e6d;font-size:8px;font-variant-numeric:tabular-nums}
+    #job-priority-app .focus-countdown-run-controls{display:flex;align-items:center;gap:9px;margin-top:10px}
+    #job-priority-app .focus-countdown-run-controls button{min-width:112px;min-height:36px;padding:7px 16px;border:1px solid #bd7939;border-radius:99px;background:#3a2517;color:#f5b36e;font-size:11px;font-weight:900}
+    #job-priority-app .focus-countdown-run-controls span{color:#9d8b7b;font-size:9px}
+    #job-priority-app .focus-countdown-compact-digits{color:#f0a153;text-shadow:0 0 5px rgba(240,161,83,.4)}
+    #job-priority-app .focus-countdown-mini{color:#f0a153;text-shadow:0 0 5px rgba(240,161,83,.4)}
+    @media(max-width:700px){#job-priority-app .focus-countdown-shell{width:min(500px,calc(100vw - 20px))}#job-priority-app .focus-countdown-digits{font-size:29px}#job-priority-app .focus-countdown-timer{grid-template-columns:72px minmax(0,1fr)}}
     @media(max-width:700px){#job-priority-app .active-job-bar.show{align-items:flex-start;flex-direction:column}#job-priority-app .active-job-main{width:100%}#job-priority-app .active-job-times{width:100%}#job-priority-app .active-job-actions{width:100%;justify-content:flex-end}}
     #job-priority-app .tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
     #job-priority-app .card-tag{display:inline-block;padding:2px 6px;border-radius:999px;background:light-dark(#e8e8e3,#333);font-size:9px;font-weight:800;line-height:1.4}
@@ -1601,30 +1630,24 @@
           </div>
         </div>
         <div class="focus-countdown-face">
-          <div class="focus-countdown-status" id="focusCountdownStatus">WLS RANGE · RUNNING FROM PUNCH IN</div>
+          <div class="focus-countdown-status" id="focusCountdownStatus">TARGET TIMER</div>
           <div class="focus-countdown-timers">
-            <div class="focus-countdown-timer" id="focusCountdownLowTimer"><div class="focus-countdown-timer-label">Low<span id="focusCountdownLowMeta">WLS range</span></div><div class="focus-countdown-digits" id="focusCountdownLowDigits">00:00:00</div></div>
-            <div class="focus-countdown-timer" id="focusCountdownHighTimer"><div class="focus-countdown-timer-label">High<span id="focusCountdownHighMeta">WLS range</span></div><div class="focus-countdown-digits" id="focusCountdownHighDigits">00:00:00</div></div>
-            <div class="focus-countdown-timer" id="focusCountdownCustomTimer" style="display:none"><div class="focus-countdown-timer-label">Custom<span id="focusCountdownCustomMeta">Added timer</span></div><div class="focus-countdown-digits" id="focusCountdownCustomDigits">00:00:00</div></div>
+            <div class="focus-countdown-timer target-timer" id="focusCountdownTargetTimer"><div class="focus-countdown-timer-label">Target<span id="focusCountdownTargetMeta">1 hour</span></div><div class="focus-countdown-digits" id="focusCountdownTargetDigits">01:00:00</div></div>
+            <div class="focus-countdown-timer overtime-timer" id="focusCountdownOvertimeTimer"><div class="focus-countdown-timer-label">Over target<span>Overtime</span></div><div class="focus-countdown-digits" id="focusCountdownOvertimeDigits">00:00:00</div></div>
           </div>
-        </div>
-        <div class="focus-countdown-main-actions">
-          <button class="focus-countdown-add" id="focusCountdownAddTimerBtn" type="button">+ Add Timer</button>
-        </div>
-        <div class="focus-countdown-custom" aria-label="Add custom countdown time">
-          <div class="focus-countdown-custom-field"><label for="focusCountdownHours">Hours</label><input id="focusCountdownHours" type="number" min="0" max="99" step="1" inputmode="numeric" value="1"></div>
-          <div class="focus-countdown-custom-field"><label for="focusCountdownMinutes">Minutes</label><input id="focusCountdownMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div>
-          <div class="focus-countdown-custom-field"><label for="focusCountdownSeconds">Seconds</label><input id="focusCountdownSeconds" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div>
-          <button class="focus-countdown-custom-start" id="focusCountdownCustomStartBtn" type="button">Add</button>
-        </div>
-        <div class="focus-countdown-compact">
-          <div class="focus-countdown-compact-digits" id="focusCountdownCompactDigits"><span><b>LOW</b><em>00:00:00</em></span><span><b>HIGH</b><em>00:00:00</em></span></div>
-          <div class="focus-countdown-compact-actions">
-            <button type="button" data-focus-view="full" aria-label="Expand countdown" title="Expand">↗</button>
-            <button type="button" data-focus-view="mini" aria-label="Minimize countdown" title="Minimize">−</button>
+          <div class="focus-countdown-target-controls">
+            <div class="focus-countdown-presets" aria-label="Choose a target time">
+              <button type="button" data-focus-preset="15">15 Min</button><button type="button" data-focus-preset="30">30 Min</button><button type="button" data-focus-preset="60">1 Hour</button><button type="button" data-focus-preset="90">1.5 Hours</button><button type="button" data-focus-preset="120">2 Hours</button><button type="button" data-focus-preset="150">2.5 Hours</button><button type="button" data-focus-preset="180">3 Hours</button>
+            </div>
+            <label class="focus-countdown-slider-label" for="focusCountdownSlider"><span>Adjust target</span><span id="focusCountdownSliderValue">1:00</span></label>
+            <div class="focus-countdown-slider-wrap"><input id="focusCountdownSlider" type="range" min="0" max="720" step="5" value="60" list="focusCountdownTicks" aria-label="Target time from zero to twelve hours"><datalist id="focusCountdownTicks"><option value="0"></option><option value="60"></option><option value="120"></option><option value="180"></option><option value="240"></option><option value="300"></option><option value="360"></option><option value="420"></option><option value="480"></option><option value="540"></option><option value="600"></option><option value="660"></option><option value="720"></option></datalist></div>
+            <div class="focus-countdown-slider-ends"><span>0:00</span><span>12:00</span></div>
           </div>
+          <div class="focus-countdown-run-controls"><button type="button" id="focusCountdownStartPauseBtn" class="focus-countdown-start">Pause</button><span id="focusCountdownRunState">Timer running</span></div>
         </div>
-        <button class="focus-countdown-mini" id="focusCountdownMiniBtn" type="button" aria-label="Expand focus countdown" title="Expand countdown">L 00:00:00\nH 00:00:00</button>
+        <div class="focus-countdown-compact"><div class="focus-countdown-compact-digits" id="focusCountdownCompactDigits"><span><b>LEFT</b><em>01:00:00</em></span><span><b>OVER</b><em>00:00:00</em></span></div><div class="focus-countdown-compact-actions"><button type="button" data-focus-view="full" aria-label="Expand countdown" title="Expand">↗</button><button type="button" data-focus-view="mini" aria-label="Minimize countdown" title="Minimize">−</button></div></div>
+        <button class="focus-countdown-mini" id="focusCountdownMiniBtn" type="button" aria-label="Expand focus countdown" title="Expand countdown">LEFT 01:00:00
+OVER 00:00:00</button>
       </div>
     </div>
     <div class="hourly-work-backdrop" id="hourlyWorkReminderBackdrop" role="dialog" aria-modal="true" aria-labelledby="hourlyWorkReminderTitle">
@@ -2408,7 +2431,7 @@
       let holidayCalendar=[];
       let activeWorkSession=null;
       let focusCountdownInterval=null;
-      let focusCountdownState={sessionId:'',startedAt:0,customSeconds:0,lowAlarmed:false,highAlarmed:false,customAlarmed:false};
+      let focusCountdownState={sessionId:'',targetSeconds:3600,remainingSeconds:3600,overtimeSeconds:0,running:true,lastTickAt:0,expiredNotified:false};
       let focusCountdownView={mode:'full',left:null,top:null};
       let focusCountdownDrag=null;
       let pendingPunchTimerKey='';
@@ -3199,37 +3222,29 @@
       function loadFocusCountdownView(){try{const raw=localStorage.getItem(focusCountdownViewStorageKey());if(raw){const parsed=JSON.parse(raw);focusCountdownView.mode=['full','compact','mini'].includes(parsed.mode)?parsed.mode:'full';focusCountdownView.left=Number.isFinite(Number(parsed.left))?Number(parsed.left):null;focusCountdownView.top=Number.isFinite(Number(parsed.top))?Number(parsed.top):null}}catch(e){}}
       function saveFocusCountdownView(){try{localStorage.setItem(focusCountdownViewStorageKey(),JSON.stringify(focusCountdownView))}catch(e){}}
       function saveFocusCountdownState(){try{localStorage.setItem(focusCountdownStorageKey(),JSON.stringify(focusCountdownState))}catch(e){}}
-      function focusCountdownRangeForScore(score){const ranges={1:{low:600,high:1800},2:{low:1800,high:3600},3:{low:3600,high:10800},4:{low:10800,high:18000},5:{low:18000,high:28800}};return ranges[normalizeWorkloadScore(score)]||{low:1800,high:3600}}
-      function focusCountdownActiveScore(){const job=activeWorkSession&&jobs.find(j=>String(j.ticketNumber||'')===String(activeWorkSession.ticketNumber||''));return workloadScoreForJob(job)||0}
-      function focusCountdownRange(){return focusCountdownRangeForScore(focusCountdownActiveScore())}
-      function formatFocusRangeLabel(seconds){const total=Math.max(0,Number(seconds)||0);const mins=Math.round(total/60);if(mins<60)return `${mins} min`;const h=mins/60;return Number.isInteger(h)?`${h} hr${h===1?'':'s'}`:`${h.toFixed(1)} hrs`}
-      function focusCountdownSessionStart(){const fromSession=activeWorkSession&&activeWorkSession.punchIn?new Date(activeWorkSession.punchIn).getTime():NaN;if(Number.isFinite(fromSession))return fromSession;return Math.max(0,Number(focusCountdownState.startedAt)||Date.now())}
-      function focusCountdownElapsedSeconds(){return Math.max(0,Math.floor((Date.now()-focusCountdownSessionStart())/1000))}
-      function focusCountdownRemaining(duration){return Math.max(0,Math.ceil(Math.max(0,Number(duration)||0)-focusCountdownElapsedSeconds()))}
       function restoreFocusCountdownStateForSession(sessionId){
         let restored=null;try{const raw=localStorage.getItem(focusCountdownStorageKey());if(raw){const parsed=JSON.parse(raw);if(String(parsed.sessionId||'')===String(sessionId||''))restored=parsed}}catch(e){}
-        const sessionStart=activeWorkSession&&activeWorkSession.punchIn?new Date(activeWorkSession.punchIn).getTime():Date.now();
-        if(restored){focusCountdownState={sessionId:String(sessionId||''),startedAt:Number.isFinite(Number(restored.startedAt))?Number(restored.startedAt):sessionStart,customSeconds:Math.max(0,Number(restored.customSeconds)||0),lowAlarmed:!!restored.lowAlarmed,highAlarmed:!!restored.highAlarmed,customAlarmed:!!restored.customAlarmed}}
-        else{focusCountdownState={sessionId:String(sessionId||''),startedAt:Number.isFinite(sessionStart)?sessionStart:Date.now(),customSeconds:0,lowAlarmed:false,highAlarmed:false,customAlarmed:false};saveFocusCountdownState()}
+        const now=Date.now();
+        if(restored){focusCountdownState={sessionId:String(sessionId||''),targetSeconds:Math.min(43200,Math.max(0,Number(restored.targetSeconds??3600))),remainingSeconds:Math.max(0,Number(restored.remainingSeconds??restored.targetSeconds??3600)),overtimeSeconds:Math.max(0,Number(restored.overtimeSeconds)||0),running:!!restored.running,lastTickAt:Number(restored.lastTickAt)||now,expiredNotified:!!restored.expiredNotified};if(focusCountdownState.running)advanceFocusCountdown(now)}
+        else{focusCountdownState={sessionId:String(sessionId||''),targetSeconds:3600,remainingSeconds:3600,overtimeSeconds:0,running:true,lastTickAt:now,expiredNotified:false};saveFocusCountdownState()}
       }
-      function formatFocusCountdown(seconds){const total=Math.max(0,Math.ceil(Number(seconds)||0));const h=Math.floor(total/3600);const m=Math.floor((total%3600)/60);const s=total%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
-      function playFocusCountdownAlarm(){
-        try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;const ctx=new AudioContextClass();const now=ctx.currentTime;[0,.19,.38,.72,.91,.1+1].forEach((delay,index)=>{const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type='square';osc.frequency.setValueAtTime(index<3?760:930,now+delay);gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(.16,now+delay+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.12);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+.14)});setTimeout(()=>ctx.close().catch(()=>{}),1800)}catch(e){}
-      }
+      function formatFocusCountdown(seconds){const total=Math.max(0,Math.ceil(Number(seconds)||0));const h=Math.floor(total/3600);const m=Math.floor((total%3600)/60);const sec=total%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+      function formatTargetLabel(seconds){const mins=Math.round(Math.max(0,Number(seconds)||0)/60);const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,'0')}`}
+      function playFocusCountdownAlarm(){try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;const ctx=new AudioContextClass(),now=ctx.currentTime;[0,.24].forEach(delay=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(520,now+delay);gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(.025,now+delay+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.16);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+.17)});setTimeout(()=>ctx.close().catch(()=>{}),600)}catch(e){}}
+      function advanceFocusCountdown(now=Date.now()){if(!focusCountdownState.running)return;const last=Number(focusCountdownState.lastTickAt)||now;const delta=Math.max(0,(now-last)/1000);focusCountdownState.lastTickAt=now;if(focusCountdownState.remainingSeconds>0){const before=focusCountdownState.remainingSeconds;focusCountdownState.remainingSeconds=Math.max(0,before-delta);if(focusCountdownState.remainingSeconds===0){focusCountdownState.overtimeSeconds=Math.max(0,delta-before);if(!focusCountdownState.expiredNotified){focusCountdownState.expiredNotified=true;playFocusCountdownAlarm();const row=document.getElementById('focusCountdownTargetTimer');if(row){row.classList.add('just-expired');setTimeout(()=>row.classList.remove('just-expired'),3400)}}}}else focusCountdownState.overtimeSeconds+=delta;}
+      function setFocusCountdownTarget(seconds){const target=Math.min(43200,Math.max(0,Math.round(Number(seconds)||0)));focusCountdownState.targetSeconds=target;focusCountdownState.remainingSeconds=target;focusCountdownState.overtimeSeconds=0;focusCountdownState.expiredNotified=false;focusCountdownState.lastTickAt=Date.now();saveFocusCountdownState();updateFocusCountdownDisplay()}
       function setFocusCountdownView(mode){focusCountdownView.mode=['full','compact','mini'].includes(mode)?mode:'full';saveFocusCountdownView();renderFocusCountdown()}
-      function focusCountdownInputNumber(id,max){const input=document.getElementById(id);const raw=input?Number(input.value):0;if(!Number.isFinite(raw))return 0;return Math.min(max,Math.max(0,Math.floor(raw)))}
-      function addCustomFocusCountdown(){const h=focusCountdownInputNumber('focusCountdownHours',99);const m=focusCountdownInputNumber('focusCountdownMinutes',59);const sec=focusCountdownInputNumber('focusCountdownSeconds',59);const total=h*3600+m*60+sec;if(total<=0){alert('Enter a countdown time greater than 0 seconds.');return}focusCountdownState.customSeconds=total;focusCountdownState.customAlarmed=false;saveFocusCountdownState();document.getElementById('focusCountdown').classList.remove('custom-open');updateFocusCountdownDisplay()}
-      function updateFocusTimerRow(rowId,digitsId,duration,alarmedKey){const row=document.getElementById(rowId),digits=document.getElementById(digitsId);if(!row||!digits)return 0;const remaining=focusCountdownRemaining(duration);const elapsed=focusCountdownElapsedSeconds();const expiredFor=Math.max(0,elapsed-Math.max(0,Number(duration)||0));const isExpired=remaining<=0;const isSettled=isExpired&&expiredFor>=30;digits.textContent=formatFocusCountdown(remaining);row.classList.toggle('urgent',remaining>60&&remaining<=300);row.classList.toggle('final-minute',remaining>0&&remaining<=60);row.classList.toggle('expired',isExpired&&!isSettled);row.classList.toggle('expired-settled',isSettled);if(isExpired&&!focusCountdownState[alarmedKey]){focusCountdownState[alarmedKey]=true;playFocusCountdownAlarm();saveFocusCountdownState()}return remaining}
       function updateFocusCountdownDisplay(){
-        const widget=document.getElementById('focusCountdown');if(!widget||!activeWorkSession||!activeWorkSession.sessionId)return;
-        const range=focusCountdownRange(),score=focusCountdownActiveScore();
-        const lowRemaining=updateFocusTimerRow('focusCountdownLowTimer','focusCountdownLowDigits',range.low,'lowAlarmed');
-        const highRemaining=updateFocusTimerRow('focusCountdownHighTimer','focusCountdownHighDigits',range.high,'highAlarmed');
-        const customTimer=document.getElementById('focusCountdownCustomTimer');const hasCustom=focusCountdownState.customSeconds>0;if(customTimer)customTimer.style.display=hasCustom?'grid':'none';let customRemaining=0;if(hasCustom)customRemaining=updateFocusTimerRow('focusCountdownCustomTimer','focusCountdownCustomDigits',focusCountdownState.customSeconds,'customAlarmed');
-        const lowMeta=document.getElementById('focusCountdownLowMeta'),highMeta=document.getElementById('focusCountdownHighMeta'),customMeta=document.getElementById('focusCountdownCustomMeta');if(lowMeta)lowMeta.textContent=`${score?`WLS ${score} · `:''}${formatFocusRangeLabel(range.low)}`;if(highMeta)highMeta.textContent=`${score?`WLS ${score} · `:''}${formatFocusRangeLabel(range.high)}`;if(customMeta)customMeta.textContent=formatFocusRangeLabel(focusCountdownState.customSeconds);
-        const status=document.getElementById('focusCountdownStatus');if(status)status.textContent=highRemaining<=0?'HIGH RANGE REACHED':lowRemaining<=0?'LOW RANGE REACHED':'WLS RANGE · RUNNING FROM PUNCH IN';
-        const compact=document.getElementById('focusCountdownCompactDigits');if(compact)compact.innerHTML=`<span><b>LOW</b><em>${formatFocusCountdown(lowRemaining)}</em></span><span><b>HIGH</b><em>${formatFocusCountdown(highRemaining)}</em></span>${hasCustom?`<span><b>CUSTOM</b><em>${formatFocusCountdown(customRemaining)}</em></span>`:''}`;
-        const mini=document.getElementById('focusCountdownMiniBtn');if(mini)mini.textContent=`L ${formatFocusCountdown(lowRemaining)}\nH ${formatFocusCountdown(highRemaining)}${hasCustom?`\nC ${formatFocusCountdown(customRemaining)}`:''}`;
+        const widget=document.getElementById('focusCountdown');if(!widget||!activeWorkSession||!activeWorkSession.sessionId)return;advanceFocusCountdown();
+        const remaining=Math.max(0,focusCountdownState.remainingSeconds),overtime=Math.max(0,focusCountdownState.overtimeSeconds),target=Math.max(0,focusCountdownState.targetSeconds||0);const expired=remaining<=0;
+        const targetDigits=document.getElementById('focusCountdownTargetDigits'),overDigits=document.getElementById('focusCountdownOvertimeDigits');if(targetDigits)targetDigits.textContent=formatFocusCountdown(remaining);if(overDigits)overDigits.textContent=formatFocusCountdown(overtime);
+        const targetMeta=document.getElementById('focusCountdownTargetMeta');if(targetMeta)targetMeta.textContent=target===0?'No target':`${formatTargetLabel(target)} target`;
+        const status=document.getElementById('focusCountdownStatus');if(status)status.textContent=expired?'TARGET REACHED · OVERTIME':focusCountdownState.running?'TARGET TIMER · RUNNING':'TARGET TIMER · PAUSED';
+        const row=document.getElementById('focusCountdownTargetTimer');if(row){row.classList.toggle('urgent',remaining>0&&remaining<=300);row.classList.toggle('final-minute',remaining>0&&remaining<=60);row.classList.toggle('expired',expired);row.classList.toggle('expired-settled',expired&&!row.classList.contains('just-expired'))}
+        const slider=document.getElementById('focusCountdownSlider');if(slider&&document.activeElement!==slider)slider.value=String(Math.round(target/60));const sliderValue=document.getElementById('focusCountdownSliderValue');if(sliderValue)sliderValue.textContent=formatTargetLabel(target);
+        document.querySelectorAll('[data-focus-preset]').forEach(btn=>btn.classList.toggle('active',target===Number(btn.dataset.focusPreset)*60));
+        const runBtn=document.getElementById('focusCountdownStartPauseBtn');if(runBtn)runBtn.textContent=focusCountdownState.running?'Pause':'Start';const runState=document.getElementById('focusCountdownRunState');if(runState)runState.textContent=focusCountdownState.running?'Timer running':'Timer paused';
+        const compact=document.getElementById('focusCountdownCompactDigits');if(compact)compact.innerHTML=`<span><b>LEFT</b><em>${formatFocusCountdown(remaining)}</em></span><span><b>OVER</b><em>${formatFocusCountdown(overtime)}</em></span>`;const mini=document.getElementById('focusCountdownMiniBtn');if(mini)mini.textContent=`LEFT ${formatFocusCountdown(remaining)}\nOVER ${formatFocusCountdown(overtime)}`;saveFocusCountdownState();
       }
       function applyFocusCountdownPosition(){const widget=document.getElementById('focusCountdown');if(!widget||focusCountdownView.mode!=='full')return;if(Number.isFinite(focusCountdownView.left)&&Number.isFinite(focusCountdownView.top)){const maxLeft=Math.max(6,window.innerWidth-widget.offsetWidth-6);const maxTop=Math.max(6,window.innerHeight-widget.offsetHeight-6);const left=Math.min(Math.max(6,focusCountdownView.left),maxLeft);const top=Math.min(Math.max(6,focusCountdownView.top),maxTop);widget.style.left=`${left}px`;widget.style.top=`${top}px`;widget.style.right='auto';widget.style.bottom='auto';focusCountdownView.left=left;focusCountdownView.top=top}else{widget.style.left='';widget.style.top='150px';widget.style.right='24px';widget.style.bottom='auto'}}
       function renderFocusCountdown(){
@@ -3241,7 +3256,7 @@
       function moveFocusCountdownDrag(event){if(!focusCountdownDrag||event.pointerId!==focusCountdownDrag.pointerId)return;const widget=document.getElementById('focusCountdown');if(!widget)return;const maxLeft=Math.max(6,window.innerWidth-widget.offsetWidth-6);const maxTop=Math.max(6,window.innerHeight-widget.offsetHeight-6);const left=Math.min(Math.max(6,event.clientX-focusCountdownDrag.offsetX),maxLeft);const top=Math.min(Math.max(6,event.clientY-focusCountdownDrag.offsetY),maxTop);widget.style.left=`${left}px`;widget.style.top=`${top}px`;widget.style.right='auto';widget.style.bottom='auto';focusCountdownView.left=left;focusCountdownView.top=top}
       function endFocusCountdownDrag(event){if(!focusCountdownDrag||event.pointerId!==focusCountdownDrag.pointerId)return;const widget=document.getElementById('focusCountdown');if(widget)widget.classList.remove('dragging');focusCountdownDrag=null;saveFocusCountdownView()}
       function initializeFocusCountdown(){
-        loadFocusCountdownView();const widget=document.getElementById('focusCountdown');if(!widget)return;widget.addEventListener('click',event=>{const view=event.target.closest('[data-focus-view]');if(view){setFocusCountdownView(view.getAttribute('data-focus-view'));return}});document.getElementById('focusCountdownAddTimerBtn').addEventListener('click',()=>widget.classList.toggle('custom-open'));document.getElementById('focusCountdownCustomStartBtn').addEventListener('click',addCustomFocusCountdown);['focusCountdownHours','focusCountdownMinutes','focusCountdownSeconds'].forEach(id=>{const input=document.getElementById(id);if(input)input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addCustomFocusCountdown()}})});document.getElementById('focusCountdownMiniBtn').addEventListener('click',()=>setFocusCountdownView('compact'));document.getElementById('focusCountdownDragHandle').addEventListener('pointerdown',beginFocusCountdownDrag);window.addEventListener('pointermove',moveFocusCountdownDrag);window.addEventListener('pointerup',endFocusCountdownDrag);window.addEventListener('pointercancel',endFocusCountdownDrag);window.addEventListener('resize',()=>{if(focusCountdownView.mode==='full')applyFocusCountdownPosition()});renderFocusCountdown()
+        loadFocusCountdownView();const widget=document.getElementById('focusCountdown');if(!widget)return;widget.addEventListener('click',event=>{const view=event.target.closest('[data-focus-view]');if(view){setFocusCountdownView(view.getAttribute('data-focus-view'));return}const preset=event.target.closest('[data-focus-preset]');if(preset){setFocusCountdownTarget(Number(preset.dataset.focusPreset)*60);return}});const slider=document.getElementById('focusCountdownSlider');if(slider){slider.addEventListener('input',()=>setFocusCountdownTarget(Number(slider.value)*60))}document.getElementById('focusCountdownStartPauseBtn').addEventListener('click',()=>{advanceFocusCountdown();focusCountdownState.running=!focusCountdownState.running;focusCountdownState.lastTickAt=Date.now();saveFocusCountdownState();updateFocusCountdownDisplay()});document.getElementById('focusCountdownMiniBtn').addEventListener('click',()=>setFocusCountdownView('compact'));document.getElementById('focusCountdownDragHandle').addEventListener('pointerdown',beginFocusCountdownDrag);window.addEventListener('pointermove',moveFocusCountdownDrag);window.addEventListener('pointerup',endFocusCountdownDrag);window.addEventListener('pointercancel',endFocusCountdownDrag);window.addEventListener('resize',()=>{if(focusCountdownView.mode==='full')applyFocusCountdownPosition()});renderFocusCountdown()
       }
       function activeWorkSessionStorageKey(){return 'jtp-active-work-session'}
       function activeTimerSnapshotStorageKey(){return 'jtp-active-timer-snapshot'}
