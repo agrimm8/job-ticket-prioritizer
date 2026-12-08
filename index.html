@@ -2512,6 +2512,8 @@ OVER 00:00:00</button>
       let copyToastTimer=null;
       let lastJobFolderParentHandle=null;
       let lastJobFolderHandleLoaded=false;
+      let jobFolderModalParentHandle=null;
+      let jobFolderModalPreferredHandle=null;
       let pendingJobFolderTitle='';
       let pendingJobFolderTicket='';
       const timerState={};
@@ -6735,41 +6737,40 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
       }
       async function ensureJobFolderPermission(handle,requestIfNeeded=false){
         if(!handle)return false;const opts={mode:'readwrite'};
-        try{if(typeof handle.queryPermission==='function'&&(await handle.queryPermission(opts))==='granted')return true;if(requestIfNeeded&&typeof handle.requestPermission==='function'&&(await handle.requestPermission(opts))==='granted')return true}catch(err){}
-        return false
+        try{
+          // Start the permission request immediately from the button click. Waiting for
+          // queryPermission first can consume Chrome's short-lived user-gesture window.
+          if(requestIfNeeded&&typeof handle.requestPermission==='function')return await handle.requestPermission(opts)==='granted';
+          if(typeof handle.queryPermission==='function')return await handle.queryPermission(opts)==='granted';
+          return false
+        }catch(err){return false}
       }
       function clientIdsForPendingJobFolder(){const job=jobs.find(item=>String(item.ticketNumber||'')===String(pendingJobFolderTicket||''));if(!job)return {primaryClientId:'',secondaryClientId:''};return jobDetailsClientIds(job)}
       async function loadPendingJobExactPreferredDirectory(){const ids=clientIdsForPendingJobFolder();if(!ids.primaryClientId)return null;return await loadClientPreferredDirectory(ids.primaryClientId,ids.secondaryClientId||'')}
       async function loadPendingJobPreferredDirectory(){const ids=clientIdsForPendingJobFolder();if(!ids.primaryClientId)return null;const exact=await loadClientPreferredDirectory(ids.primaryClientId,ids.secondaryClientId||'');if(exact)return exact;return ids.secondaryClientId?await loadClientPreferredDirectory(ids.primaryClientId,''):null}
-      async function chooseJobFolderParent(){
-        if(!jobFolderApiSupported())throw new Error('Creating local folders from JTP requires a supported Chromium browser such as Chrome or Edge over HTTPS.');
-        let handle;
-        const options={mode:'readwrite'};
-        const preferred=await loadPendingJobPreferredDirectory();if(preferred)options.startIn=preferred;else if(lastJobFolderParentHandle)options.startIn=lastJobFolderParentHandle;
-        try{handle=await window.showDirectoryPicker(options)}catch(err){
-          if(err&&err.name==='AbortError')return null;
-          if(lastJobFolderParentHandle&&err&&err.name==='TypeError'){try{handle=await window.showDirectoryPicker({mode:'readwrite'})}catch(retryErr){if(retryErr&&retryErr.name==='AbortError')return null;throw retryErr}}
-          else throw err
-        }
-        if(handle)await rememberJobFolderParent(handle);return handle||null
+      function chooseJobFolderParent(){
+        if(!jobFolderApiSupported())return Promise.reject(new Error('Creating local folders from JTP requires a supported Chromium browser such as Chrome or Edge over HTTPS.'));
+        const options={mode:'readwrite'};const preferred=jobFolderModalPreferredHandle||lastJobFolderParentHandle;if(preferred)options.startIn=preferred;
+        // Open the native picker synchronously in the click handler, before doing any async lookup.
+        let pickerPromise;try{pickerPromise=window.showDirectoryPicker(options)}catch(err){return Promise.reject(err)}
+        return pickerPromise.catch(err=>{if(err&&err.name==='AbortError')return null;if(err&&err.name==='TypeError'&&options.startIn){return window.showDirectoryPicker({mode:'readwrite'}).catch(retryErr=>retryErr&&retryErr.name==='AbortError'?null:Promise.reject(retryErr))}throw err}).then(async handle=>{if(handle)await rememberJobFolderParent(handle);return handle||null})
       }
       async function createJobFolderInParent(parentHandle,progressButton){
         const title=String(pendingJobFolderTitle||'').trim();const validation=validateJobFolderName(title);if(validation){alert(validation);return false}
         if(!parentHandle)throw new Error('Choose a parent folder first.');
-        const allowed=await ensureJobFolderPermission(parentHandle,true);if(!allowed)throw new Error('JTP does not have permission to create a folder in that location.');
-        try{await parentHandle.getDirectoryHandle(title,{create:false});alert(`A folder named “${title}” already exists inside “${parentHandle.name}”.`);return false}catch(err){if(!err||err.name!=='NotFoundError')throw err}
-        setJobFolderProgress(progressButton,'Creating job folders…');
-        const jobDirectory=await parentHandle.getDirectoryHandle(title,{create:true});
-        await Promise.all([
-          jobDirectory.getDirectoryHandle('_Links',{create:true}),
-          jobDirectory.getDirectoryHandle('_Source',{create:true}),
-          jobDirectory.getDirectoryHandle('_Archive',{create:true})
-        ]);
+        const allowed=await ensureJobFolderPermission(parentHandle,true);if(!allowed)throw new Error('JTP does not have permission to create a folder in that location. Click Create again and allow folder access if Chrome asks.');
+        let jobDirectory=null,alreadyExisted=false;
+        try{jobDirectory=await parentHandle.getDirectoryHandle(title,{create:false});alreadyExisted=true}catch(err){if(!err||err.name!=='NotFoundError')throw err}
+        if(alreadyExisted){const existingChildren=await Promise.all(['_Links','_Source','_Archive'].map(async name=>{try{await jobDirectory.getDirectoryHandle(name,{create:false});return true}catch(err){if(err&&err.name==='NotFoundError')return false;throw err}}));if(existingChildren.every(Boolean)){alert(`A folder named “${title}” already exists inside “${parentHandle.name}”.`);return false}}
+        setJobFolderProgress(progressButton,alreadyExisted?'Finishing folder setup…':'Creating job folders…');
+        // create:true is safe to retry, so a previous partial attempt can finish cleanly.
+        jobDirectory=jobDirectory||await parentHandle.getDirectoryHandle(title,{create:true});
+        await Promise.all(['_Links','_Source','_Archive'].map(name=>jobDirectory.getDirectoryHandle(name,{create:true})));
         await rememberJobFolderParent(parentHandle);document.getElementById('jobFolderModalBackdrop').classList.remove('open');
-        showJobFolderToast('Job Folder Created');pendingJobFolderTitle='';pendingJobFolderTicket='';return true
+        showJobFolderToast(alreadyExisted?'Job Folder Setup Finished':'Job Folder Created');pendingJobFolderTitle='';pendingJobFolderTicket='';return true
       }
       async function refreshJobFolderModal(){
-        const exactPreferred=await loadPendingJobExactPreferredDirectory();const preferred=exactPreferred||await loadPendingJobPreferredDirectory();const fallback=preferred?null:await loadLastJobFolderParent();const handle=preferred||fallback;const has=!!handle;const box=document.getElementById('jobFolderLastParentBox');const name=document.getElementById('jobFolderLastParentName');const create=document.getElementById('createJobFolderLastBtn');const choose=document.getElementById('chooseJobFolderBtn');const noParent=document.getElementById('jobFolderNoParentMessage');const preferredOption=document.getElementById('jobFolderPreferredOption');const preferredCheckbox=document.getElementById('jobFolderSetPreferredCheckbox');const ids=clientIdsForPendingJobFolder();
+        const exactPreferred=await loadPendingJobExactPreferredDirectory();const preferred=exactPreferred||await loadPendingJobPreferredDirectory();const fallback=preferred?null:await loadLastJobFolderParent();const handle=preferred||fallback;jobFolderModalPreferredHandle=preferred||null;jobFolderModalParentHandle=handle||null;const has=!!handle;const box=document.getElementById('jobFolderLastParentBox');const name=document.getElementById('jobFolderLastParentName');const create=document.getElementById('createJobFolderLastBtn');const choose=document.getElementById('chooseJobFolderBtn');const noParent=document.getElementById('jobFolderNoParentMessage');const preferredOption=document.getElementById('jobFolderPreferredOption');const preferredCheckbox=document.getElementById('jobFolderSetPreferredCheckbox');const ids=clientIdsForPendingJobFolder();
         const canDefinePreferred=!!ids.primaryClientId&&!exactPreferred;if(preferredOption)preferredOption.classList.toggle('show',canDefinePreferred);if(preferredCheckbox&&!canDefinePreferred)preferredCheckbox.checked=false;
         const label=box&&box.querySelector('.job-folder-parent-label');if(label)label.textContent=preferred?'Client Preferred Folder':'Last Parent Folder';box.style.display=has?'block':'none';create.style.display=has?'inline-flex':'none';name.textContent=has?handle.name:'—';create.textContent=preferred?'Create in Preferred Folder':'Create in Last Folder';choose.textContent=has?'Choose Different Location':'Choose Location';noParent.style.display=has?'none':'block';if(create)create.dataset.usePreferred=preferred?'1':'0';const actions=choose&&choose.parentElement;if(actions&&create){if(preferred){create.classList.add('primary');create.classList.remove('secondary');choose.classList.add('secondary');choose.classList.remove('primary');actions.insertBefore(create,choose)}else{choose.classList.add('primary');choose.classList.remove('secondary');create.classList.add('secondary');create.classList.remove('primary');actions.insertBefore(choose,create)}}
       }
@@ -6803,9 +6804,9 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
       document.getElementById('jobDetailsCreateFolderBtn').addEventListener('click',e=>{e.stopPropagation();const btn=e.currentTarget;openJobFolderCreator(btn.getAttribute('data-folder-title')||'',btn.getAttribute('data-create-job-folder')||'')});
       document.getElementById('jobDetailsCopyTitleBtn').addEventListener('click',e=>{e.stopPropagation();const btn=e.currentTarget;copyJobTitle(btn.getAttribute('data-copy-title')||'')});
       document.getElementById('jobDetailsEditDescriptionBtn').addEventListener('click',e=>{e.stopPropagation();openJobDescriptionModal(e.currentTarget.getAttribute('data-edit-job-description'))});
-      document.getElementById('createJobFolderLastBtn').addEventListener('click',async e=>{const btn=e.currentTarget;const original=btn.innerHTML;btn.disabled=true;btn.innerHTML=PUNCH_LOADING_ICON+'<span>Creating…</span>';try{const handle=btn.dataset.usePreferred==='1'?await loadPendingJobPreferredDirectory():await loadLastJobFolderParent();if(!handle){await refreshJobFolderModal();return}await createJobFolderInParent(handle,btn)}catch(err){alert('Unable to create the job folder: '+(err&&err.message?err.message:'Unknown error'))}finally{btn.disabled=false;btn.innerHTML=original}});
-      document.getElementById('chooseJobFolderBtn').addEventListener('click',async e=>{const btn=e.currentTarget;const original=btn.innerHTML;btn.disabled=true;btn.innerHTML=PUNCH_LOADING_ICON+'<span>Opening…</span>';try{const savePreferred=!!document.getElementById('jobFolderSetPreferredCheckbox')?.checked;const ids=clientIdsForPendingJobFolder();const handle=await chooseJobFolderParent();if(handle&&savePreferred&&ids.primaryClientId){await rememberClientPreferredDirectory(ids.primaryClientId,ids.secondaryClientId||'',handle);showJobFolderToast('Preferred client path saved')}if(handle)await createJobFolderInParent(handle,btn)}catch(err){alert('Unable to create the job folder: '+(err&&err.message?err.message:'Unknown error'))}finally{btn.disabled=false;btn.innerHTML=original}});
-      document.getElementById('cancelJobFolderBtn').addEventListener('click',()=>{document.getElementById('jobFolderModalBackdrop').classList.remove('open');const preferredCheckbox=document.getElementById('jobFolderSetPreferredCheckbox');if(preferredCheckbox)preferredCheckbox.checked=false;pendingJobFolderTitle='';pendingJobFolderTicket=''});
+      document.getElementById('createJobFolderLastBtn').addEventListener('click',async e=>{const btn=e.currentTarget;const original=btn.innerHTML;btn.disabled=true;btn.innerHTML=PUNCH_LOADING_ICON+'<span>Creating…</span>';try{const handle=jobFolderModalParentHandle;if(!handle){await refreshJobFolderModal();if(!jobFolderModalParentHandle)throw new Error('The saved folder location is unavailable. Choose the folder location again.')}await createJobFolderInParent(jobFolderModalParentHandle,btn)}catch(err){alert('Unable to create the job folder: '+(err&&err.message?err.message:'Unknown error'))}finally{btn.disabled=false;btn.innerHTML=original}});
+      document.getElementById('chooseJobFolderBtn').addEventListener('click',async e=>{const btn=e.currentTarget;const original=btn.innerHTML;btn.disabled=true;btn.innerHTML=PUNCH_LOADING_ICON+'<span>Opening…</span>';try{const savePreferred=!!document.getElementById('jobFolderSetPreferredCheckbox')?.checked;const ids=clientIdsForPendingJobFolder();const handlePromise=chooseJobFolderParent();const handle=await handlePromise;if(handle){jobFolderModalParentHandle=handle;if(savePreferred&&ids.primaryClientId){await rememberClientPreferredDirectory(ids.primaryClientId,ids.secondaryClientId||'',handle);jobFolderModalPreferredHandle=handle;showJobFolderToast('Preferred client path saved')}await createJobFolderInParent(handle,btn)}}catch(err){alert('Unable to create the job folder: '+(err&&err.message?err.message:'Unknown error'))}finally{btn.disabled=false;btn.innerHTML=original}});
+      document.getElementById('cancelJobFolderBtn').addEventListener('click',()=>{document.getElementById('jobFolderModalBackdrop').classList.remove('open');jobFolderModalParentHandle=null;jobFolderModalPreferredHandle=null;const preferredCheckbox=document.getElementById('jobFolderSetPreferredCheckbox');if(preferredCheckbox)preferredCheckbox.checked=false;pendingJobFolderTitle='';pendingJobFolderTicket=''});
       document.getElementById('saveClientBtn').addEventListener('click',async()=>{
         const btn=document.getElementById('saveClientBtn');
         if(btn.disabled)return;
