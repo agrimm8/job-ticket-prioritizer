@@ -393,6 +393,36 @@
     #job-priority-app .focus-countdown-compact-digits{color:#f0a153;text-shadow:0 0 5px rgba(240,161,83,.4)}
     #job-priority-app .focus-countdown-mini{color:#f0a153;text-shadow:0 0 5px rgba(240,161,83,.4)}
     @media(max-width:700px){#job-priority-app .focus-countdown{top:auto!important;left:auto!important;right:auto!important;bottom:auto!important}#job-priority-app .focus-countdown-timers{grid-template-columns:1fr}#job-priority-app .focus-countdown-shell{width:100%}#job-priority-app .focus-countdown-digits{font-size:29px}#job-priority-app .focus-countdown-timer{grid-template-columns:72px minmax(0,1fr)}}
+    /* Compact inline countdown: keep the full controls while using about half the previous vertical space. */
+    #job-priority-app .focus-countdown-shell{width:100%;border-radius:10px}
+    #job-priority-app .focus-countdown-head{min-height:30px;padding:4px 9px;gap:8px}
+    #job-priority-app .focus-countdown-heading{display:flex;align-items:baseline;gap:10px;min-width:0}
+    #job-priority-app .focus-countdown-kicker{font-size:9px;letter-spacing:.1em;white-space:nowrap}
+    #job-priority-app .focus-countdown-status{margin:0;text-align:left;font-size:8px;letter-spacing:.08em;white-space:nowrap}
+    #job-priority-app .focus-countdown-job{display:none}
+    #job-priority-app .focus-countdown-window-actions button{width:28px;height:26px;min-width:28px;min-height:26px;font-size:10px}
+    #job-priority-app .focus-countdown-face{padding:6px 9px 7px}
+    #job-priority-app .focus-countdown-timers{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    #job-priority-app .focus-countdown-timer{grid-template-columns:62px minmax(0,1fr);gap:5px;padding:5px 7px}
+    #job-priority-app .focus-countdown-timer-label{font-size:8px;letter-spacing:.1em}
+    #job-priority-app .focus-countdown-timer-label span{margin-top:1px;font-size:7px}
+    #job-priority-app .focus-countdown-digits{font-size:26px}
+    #job-priority-app .focus-countdown-target-controls{margin-top:6px}
+    #job-priority-app .focus-countdown-presets{gap:4px;margin-bottom:4px}
+    #job-priority-app .focus-countdown-presets button{min-height:23px;padding:2px 7px;font-size:8px}
+    #job-priority-app .focus-countdown-slider-label{margin:0 3px 1px;font-size:8px}
+    #job-priority-app .focus-countdown-slider-wrap{height:42px}
+    #job-priority-app .focus-countdown-wheel-track:after{top:28px}
+    #job-priority-app .focus-countdown-wheel-tick:after{bottom:11px;height:8px}
+    #job-priority-app .focus-countdown-wheel-tick.half-hour:after{bottom:11px;height:13px}
+    #job-priority-app .focus-countdown-wheel-tick.hour:after{bottom:11px;height:19px}
+    #job-priority-app .focus-countdown-wheel-tick-label{top:1px;font-size:8px}
+    #job-priority-app .focus-countdown-wheel-pointer{bottom:1px;border-left-width:7px;border-right-width:7px;border-bottom-width:10px}
+    #job-priority-app .focus-countdown-slider-ends{position:absolute;z-index:3;left:5px;right:5px;bottom:0;margin:0;font-size:7px;line-height:9px;pointer-events:none;text-shadow:0 1px 2px #080707}
+    #job-priority-app .focus-countdown-run-controls{gap:7px;margin-top:6px}
+    #job-priority-app .focus-countdown-run-controls button{min-width:100px;min-height:28px;padding:4px 12px;font-size:9px}
+    #job-priority-app .focus-countdown-run-controls span{font-size:8px}
+    @media(max-width:700px){#job-priority-app .focus-countdown-timers{grid-template-columns:1fr}#job-priority-app .focus-countdown-heading{gap:6px}#job-priority-app .focus-countdown-status{white-space:normal}}
     @media(max-width:700px){#job-priority-app .active-job-bar.show{align-items:flex-start;flex-direction:column}#job-priority-app .active-job-main{width:100%}#job-priority-app .active-job-times{width:100%}#job-priority-app .active-job-actions{width:100%;justify-content:flex-end}}
     #job-priority-app .tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
     #job-priority-app .card-tag{display:inline-block;padding:2px 6px;border-radius:999px;background:light-dark(#e8e8e3,#333);font-size:9px;font-weight:800;line-height:1.4}
@@ -2126,14 +2156,13 @@
     <div class="focus-countdown" id="focusCountdown" aria-live="polite">
       <div class="focus-countdown-shell">
         <div class="focus-countdown-head" id="focusCountdownDragHandle">
-          <div style="min-width:0"><div class="focus-countdown-kicker">Focus Countdown</div><div class="focus-countdown-job" id="focusCountdownJob">Active Job</div></div>
+          <div class="focus-countdown-heading"><div class="focus-countdown-kicker">Focus Countdown</div><div class="focus-countdown-status" id="focusCountdownStatus">TARGET TIMER · RUNNING</div></div>
           <div class="focus-countdown-window-actions">
             <button type="button" data-focus-view="compact" aria-label="Semi-minimize countdown" title="Semi-minimize">▁</button>
             <button type="button" data-focus-view="mini" aria-label="Minimize countdown" title="Minimize">−</button>
           </div>
         </div>
         <div class="focus-countdown-face">
-          <div class="focus-countdown-status" id="focusCountdownStatus">TARGET TIMER</div>
           <div class="focus-countdown-timers">
             <div class="focus-countdown-timer target-timer" id="focusCountdownTargetTimer"><div class="focus-countdown-timer-label">Target<span id="focusCountdownTargetMeta">1 hour</span></div><div class="focus-countdown-digits" id="focusCountdownTargetDigits">01:00:00</div></div>
             <div class="focus-countdown-timer overtime-timer" id="focusCountdownOvertimeTimer"><div class="focus-countdown-timer-label">Over target<span>Overtime</span></div><div class="focus-countdown-digits" id="focusCountdownOvertimeDigits">00:00:00</div></div>
@@ -2143,8 +2172,7 @@
               <button type="button" data-focus-preset="15">15 Min</button><button type="button" data-focus-preset="30">30 Min</button><button type="button" data-focus-preset="60">1 Hour</button><button type="button" data-focus-preset="90">1.5 Hours</button><button type="button" data-focus-preset="120">2 Hours</button><button type="button" data-focus-preset="150">2.5 Hours</button><button type="button" data-focus-preset="180">3 Hours</button>
             </div>
             <label class="focus-countdown-slider-label" for="focusCountdownSlider"><span>Adjust target</span><span id="focusCountdownSliderValue">1:00</span></label>
-            <div class="focus-countdown-slider-wrap" id="focusCountdownWheel"><input id="focusCountdownSlider" type="range" min="0" max="720" step="15" value="60" aria-label="Adjust target in 15-minute increments, zero to twelve hours"><div class="focus-countdown-wheel-viewport" aria-hidden="true"><div class="focus-countdown-wheel-track" id="focusCountdownWheelTrack"></div><div class="focus-countdown-wheel-pointer"></div></div></div>
-            <div class="focus-countdown-slider-ends"><span>0:00</span><span>12:00</span></div>
+            <div class="focus-countdown-slider-wrap" id="focusCountdownWheel"><input id="focusCountdownSlider" type="range" min="0" max="720" step="15" value="60" aria-label="Adjust target in 15-minute increments, zero to twelve hours"><div class="focus-countdown-wheel-viewport" aria-hidden="true"><div class="focus-countdown-wheel-track" id="focusCountdownWheelTrack"></div><div class="focus-countdown-wheel-pointer"></div></div><div class="focus-countdown-slider-ends" aria-hidden="true"><span>0:00</span><span>12:00</span></div></div>
           </div>
           <div class="focus-countdown-run-controls"><button type="button" id="focusCountdownStartPauseBtn" class="focus-countdown-start">Pause</button><span id="focusCountdownRunState">Timer running</span></div>
         </div>
