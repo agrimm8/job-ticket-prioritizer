@@ -407,9 +407,11 @@
     #job-priority-app .focus-countdown-timer-label{font-size:8px;letter-spacing:.1em}
     #job-priority-app .focus-countdown-timer-label span{margin-top:1px;font-size:7px}
     #job-priority-app .focus-countdown-digits{font-size:26px}
-    #job-priority-app .focus-countdown-target-controls{margin-top:6px}
-    #job-priority-app .focus-countdown-presets{gap:4px;margin-bottom:4px}
-    #job-priority-app .focus-countdown-presets button{min-height:23px;padding:2px 7px;font-size:8px}
+    /* Share one control row between the presets and the adjustable dial whenever space permits. */
+    #job-priority-app .focus-countdown-target-controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+    #job-priority-app .focus-countdown-presets{flex:0 0 auto;min-width:0;max-width:100%;justify-content:flex-start;gap:4px;margin:0}
+    #job-priority-app .focus-countdown-presets button{min-height:23px;padding:2px 7px;font-size:8px;white-space:nowrap}
+    #job-priority-app .focus-countdown-dial{flex:1 1 260px;min-width:min(100%,260px)}
     #job-priority-app .focus-countdown-slider-label{margin:0 3px 1px;font-size:8px}
     #job-priority-app .focus-countdown-slider-wrap{height:42px}
     #job-priority-app .focus-countdown-wheel-track:after{top:28px}
@@ -2171,8 +2173,10 @@
             <div class="focus-countdown-presets" aria-label="Choose a target time">
               <button type="button" data-focus-preset="15">15 Min</button><button type="button" data-focus-preset="30">30 Min</button><button type="button" data-focus-preset="60">1 Hour</button><button type="button" data-focus-preset="90">1.5 Hours</button><button type="button" data-focus-preset="120">2 Hours</button><button type="button" data-focus-preset="150">2.5 Hours</button><button type="button" data-focus-preset="180">3 Hours</button>
             </div>
-            <label class="focus-countdown-slider-label" for="focusCountdownSlider"><span>Adjust target</span><span id="focusCountdownSliderValue">1:00</span></label>
-            <div class="focus-countdown-slider-wrap" id="focusCountdownWheel"><input id="focusCountdownSlider" type="range" min="0" max="720" step="15" value="60" aria-label="Adjust target in 15-minute increments, zero to twelve hours"><div class="focus-countdown-wheel-viewport" aria-hidden="true"><div class="focus-countdown-wheel-track" id="focusCountdownWheelTrack"></div><div class="focus-countdown-wheel-pointer"></div></div><div class="focus-countdown-slider-ends" aria-hidden="true"><span>0:00</span><span>12:00</span></div></div>
+            <div class="focus-countdown-dial">
+              <label class="focus-countdown-slider-label" for="focusCountdownSlider"><span>Adjust target</span><span id="focusCountdownSliderValue">1:00</span></label>
+              <div class="focus-countdown-slider-wrap" id="focusCountdownWheel"><input id="focusCountdownSlider" type="range" min="0" max="720" step="15" value="60" aria-label="Adjust target in 15-minute increments, zero to twelve hours"><div class="focus-countdown-wheel-viewport" aria-hidden="true"><div class="focus-countdown-wheel-track" id="focusCountdownWheelTrack"></div><div class="focus-countdown-wheel-pointer"></div></div><div class="focus-countdown-slider-ends" aria-hidden="true"><span>0:00</span><span>12:00</span></div></div>
+            </div>
           </div>
           <div class="focus-countdown-run-controls"><button type="button" id="focusCountdownStartPauseBtn" class="focus-countdown-start">Pause</button><span id="focusCountdownRunState">Timer running</span></div>
         </div>
