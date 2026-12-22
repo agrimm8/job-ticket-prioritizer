@@ -1569,6 +1569,7 @@
     #job-priority-app #serviceSettingsBackdrop,#job-priority-app #timeEditModalBackdrop,#job-priority-app #changeOrderModalBackdrop,#job-priority-app #clientReviewDueChoiceBackdrop{z-index:10100}
     #job-priority-app .service-level-button{display:inline;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;font-weight:700;cursor:pointer;white-space:normal}
     #job-priority-app .service-level-button:hover{text-decoration:underline}
+    #job-priority-app .wsiwon-stat .service-level-button{display:block;min-height:0;height:auto;min-width:0;max-width:100%;margin:0;padding:0;font:inherit;line-height:inherit;font-weight:inherit;white-space:normal;overflow-wrap:anywhere}
     #job-priority-app .service-progress-zero{color:#b92d26;font-weight:700}
     #job-priority-app .service-progress-partial{color:#a46507;font-weight:700}
     #job-priority-app .service-progress-met{color:#20744b;font-weight:700}
@@ -3850,7 +3851,7 @@ OVER 00:00:00</button>
           rows.push(serviceCardDate(job,'delivery'),serviceCardDate(job,'due'));
           rows.push(cardStatRow('Column Date',cardStatValue(escapeHtml(formatDateTimeDisplay(dateReceivedForJob(job))))));
           rows.push(cardStatRow('Creation Date',cardStatValue(escapeHtml(formatDateTimeDisplay(job.createdAt||'')),'creation-date-value')));
-          rows.push(cardStatRow('Service Level',serviceEditButton(job)));
+          rows.push(cardStatRow('Service Level',cardStatValue(serviceEditButton(job))));
           rows.push(cardStatRow('Daily Progress',cardStatValue(serviceProgressMarkup(job))));
         }else{
           rows.push(cardStatRow('Due Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="due" aria-label="Change Due Date">${escapeHtml(formatDateTimeDisplay(rawDueAt(job)))}</button>`,dateRowClass));
