@@ -221,6 +221,7 @@
     #job-priority-app .wsiwon-stats{display:flex;flex-direction:column;margin-top:10px;border:1px solid light-dark(#c5cbc3,#485048);border-radius:8px;overflow:hidden;background:light-dark(#edf0eb,#222722);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
     #job-priority-app .wsiwon-stat{min-width:0;padding:7px 9px;background:transparent;border-bottom:1px solid light-dark(#d4dad2,#3d453e);display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:8px}
     #job-priority-app .wsiwon-stat:last-child{border-bottom:0}
+    #job-priority-app .wsiwon-stat.is-due-today-date-row .card-date-edit{color:light-dark(#a52620,#ff8b82)}
     #job-priority-app .wsiwon-stat.is-overdue-date-row{background:light-dark(#fce9e7,#402725);color:light-dark(#a52620,#ff8b82)}
     #job-priority-app .wsiwon-stat.is-overdue-date-row .wsiwon-stat-label{opacity:1;color:inherit}
     #job-priority-app .wsiwon-stat.is-overdue-date-row .card-date-edit:hover{background:light-dark(rgba(165,38,32,.10),rgba(255,139,130,.14))}
@@ -3152,14 +3153,23 @@ OVER 00:00:00</button>
       function rawDueDate(j){return String(j.due||j.dueDate||'')}
       function isOverdueJob(j){const dueAt=rawDueAt(j);if(!dueAt||['Client Review','In Production / Awaiting Vendor','Completed'].includes(j.status))return false;const d=new Date(dueAt);return !Number.isNaN(d.getTime())&&d.getTime()<Date.now()}
       function effectiveDueDate(j){const dueValue=rawDueDate(j);return isOverdueJob(j)?todayISO():dueValue}
-      function boardCardIsOverdue(job){
-        if(!job||job.archived===true||String(job.status||'')==='Completed')return false;
+      function boardCardDateState(job){
+        if(!job||job.archived===true)return '';
         const status=String(job.status||'');
-        if(!['To Do','In Progress','To Be Invoiced','Client Review','In Production / Awaiting Vendor'].includes(status))return false;
+        if(!['To Do','In Progress','To Be Invoiced','Client Review','In Production / Awaiting Vendor'].includes(status))return '';
         const dateValue=status==='Client Review'?String(job.followUpDate||''):rawDueDate(job);
-        const dateKey=String(dateValue||'').slice(0,10);
-        return /^\d{4}-\d{2}-\d{2}$/.test(dateKey)&&dateKey<todayISO();
+        let dateKey=String(dateValue||'').slice(0,10);
+        // On active work cards compare the local calendar date actually displayed, not the due time.
+        if(['To Do','In Progress','To Be Invoiced'].includes(status)){
+          const dueAt=rawDueAt(job),due=new Date(dueAt);
+          if(!dueAt||Number.isNaN(due.getTime()))return '';
+          dateKey=localDateKey(due);
+        }
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dateKey))return '';
+        const todayKey=todayISO();
+        return dateKey<todayKey?'overdue':dateKey===todayKey?'today':'';
       }
+      function boardCardIsOverdue(job){return boardCardDateState(job)==='overdue'}
       function parseDateOnlyLocal(value){
         const parts=String(value||'').split('-').map(Number);
         if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return null;
@@ -3737,22 +3747,23 @@ OVER 00:00:00</button>
       function boardCardStats(job,targetId,accrued){
         const status=String(job.status||'');
         const ticket=escapeHtml(String(job.ticketNumber||''));
-        const overdueDateRow=boardCardIsOverdue(job)?'is-overdue-date-row':'';
+        const dateState=boardCardDateState(job);
+        const dateRowClass=dateState==='overdue'?'is-overdue-date-row':(dateState==='today'&&['todoList','queue','clientReviewList'].includes(targetId)?'is-due-today-date-row':'');
         const rows=[];
         if(targetId==='completedList'){
           const completedDate=completedDateForFinancialJob(job);
           rows.push(cardStatRow('Completed Date',cardStatValue(completedDate?escapeHtml(formatDate(completedDate)):'—')));
         }else if(status==='Client Review'){
           const followUp=String(job.followUpDate||'');
-          rows.push(cardStatRow('Follow Up Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="follow-up" aria-label="Change Follow Up Date">${followUp?escapeHtml(formatDate(followUp)):'—'}</button>`,overdueDateRow));
+          rows.push(cardStatRow('Follow Up Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="follow-up" aria-label="Change Follow Up Date">${followUp?escapeHtml(formatDate(followUp)):'—'}</button>`,dateRowClass));
           rows.push(cardStatRow('Column Date',cardStatValue(escapeHtml(formatDateTimeDisplay(boardColumnDateForJob(job,targetId))))));
           rows.push(cardStatRow('Creation Date',cardStatValue(escapeHtml(formatDateTimeDisplay(job.createdAt||'')),'creation-date-value')));
         }else if(status==='In Production / Awaiting Vendor'){
-          rows.push(cardStatRow('Due Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="due" aria-label="Change Due Date">${escapeHtml(formatDateTimeDisplay(rawDueAt(job)))}</button>`,overdueDateRow));
+          rows.push(cardStatRow('Due Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="due" aria-label="Change Due Date">${escapeHtml(formatDateTimeDisplay(rawDueAt(job)))}</button>`,dateRowClass));
           rows.push(cardStatRow('Column Date',cardStatValue(escapeHtml(formatDateTimeDisplay(boardColumnDateForJob(job,targetId))))));
           rows.push(cardStatRow('Creation Date',cardStatValue(escapeHtml(formatDateTimeDisplay(job.createdAt||'')),'creation-date-value')));
         }else{
-          rows.push(cardStatRow('Due Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="due" aria-label="Change Due Date">${escapeHtml(formatDateTimeDisplay(rawDueAt(job)))}</button>`,overdueDateRow));
+          rows.push(cardStatRow('Due Date',`<button class="wsiwon-stat-value card-date-edit" type="button" data-card-date-ticket="${ticket}" data-card-date-kind="due" aria-label="Change Due Date">${escapeHtml(formatDateTimeDisplay(rawDueAt(job)))}</button>`,dateRowClass));
           rows.push(cardStatRow('Column Date',cardStatValue(escapeHtml(formatDateTimeDisplay(dateReceivedForJob(job))))));
           rows.push(cardStatRow('Creation Date',cardStatValue(escapeHtml(formatDateTimeDisplay(job.createdAt||'')),'creation-date-value')));
           if(status==='To Be Invoiced')rows.push(cardStatRow('Status',cardStatValue('To Be Invoiced')));
