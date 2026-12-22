@@ -6892,11 +6892,11 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
         const allowed=await ensureJobFolderPermission(parentHandle,true);if(!allowed)throw new Error('JTP does not have permission to create a folder in that location. Click Create again and allow folder access if Chrome asks.');
         let jobDirectory=null,alreadyExisted=false;
         try{jobDirectory=await parentHandle.getDirectoryHandle(title,{create:false});alreadyExisted=true}catch(err){if(!err||err.name!=='NotFoundError')throw err}
-        if(alreadyExisted){const existingChildren=await Promise.all(['_Links','_Source','_Archive'].map(async name=>{try{await jobDirectory.getDirectoryHandle(name,{create:false});return true}catch(err){if(err&&err.name==='NotFoundError')return false;throw err}}));if(existingChildren.every(Boolean)){alert(`A folder named “${title}” already exists inside “${parentHandle.name}”.`);return false}}
+        if(alreadyExisted){const existingChildren=await Promise.all(['_Links','_Source','_Archive','R1'].map(async name=>{try{await jobDirectory.getDirectoryHandle(name,{create:false});return true}catch(err){if(err&&err.name==='NotFoundError')return false;throw err}}));if(existingChildren.every(Boolean)){alert(`A folder named “${title}” already exists inside “${parentHandle.name}”.`);return false}}
         setJobFolderProgress(progressButton,alreadyExisted?'Finishing folder setup…':'Creating job folders…');
         // create:true is safe to retry, so a previous partial attempt can finish cleanly.
         jobDirectory=jobDirectory||await parentHandle.getDirectoryHandle(title,{create:true});
-        await Promise.all(['_Links','_Source','_Archive'].map(name=>jobDirectory.getDirectoryHandle(name,{create:true})));
+        await Promise.all(['_Links','_Source','_Archive','R1'].map(name=>jobDirectory.getDirectoryHandle(name,{create:true})));
         await rememberJobFolderParent(parentHandle);document.getElementById('jobFolderModalBackdrop').classList.remove('open');
         showJobFolderToast(alreadyExisted?'Job Folder Setup Finished':'Job Folder Created');pendingJobFolderTitle='';pendingJobFolderTicket='';return true
       }
