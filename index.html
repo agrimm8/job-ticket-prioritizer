@@ -3479,10 +3479,44 @@ OVER 00:00:00</button>
         return true;
       }
       let punchOutRequestInFlight=false;
+      let punchInRequestInFlight=false;
+      let punchMutationGeneration=0;
+      // The confirmation names the exact session that D1 is allowed to replace.
+      function confirmJobSwitch(job){
+        if(!activeWorkSession||!activeWorkSession.sessionId)return '';
+        if(String(activeWorkSession.ticketNumber)===String(job.ticketNumber)){
+          alert('You are already punched into this job. Punch out before starting another section.');return null
+        }
+        const id=String(activeWorkSession.sessionId);
+        const target=job.title||job.displayTitle||('Ticket '+job.ticketNumber);
+        return confirm('You are currently punched into:\n'+activePunchDisplayLabel()+'\n\nPunch out of this job and punch into:\n'+target+'?')?id:null
+      }
+      function applySwitchedSession(data,expectedId){
+        const closed=data.closedSession,session=data.session;
+        if(!closed||String(closed.sessionId)!==String(expectedId)||!closed.punchOut||closed.punchOut!==session?.punchIn){
+          throw new Error('The switch could not be confirmed. Refresh JTP to check the active job.');
+        }
+        const oldKey=activeWorkSession?.timerKey||String(closed.ticketNumber);
+        const index=workSessions.findIndex(item=>String(item.sessionId)===String(closed.sessionId));
+        if(index>=0)workSessions[index]={...workSessions[index],...closed};else workSessions.push(closed);
+        const oldJob=jobs.find(item=>String(item.ticketNumber)===String(closed.ticketNumber));
+        if(oldJob&&data.closedTimeAccruedHours!==undefined){
+          const hours=Math.max(0,Number(data.closedTimeAccruedHours)||0);
+          setTimeAccruedHours(oldJob,hours);
+          boardSnapshotAccruedHours=boardSnapshotAccruedHours||{};
+          boardSnapshotAccruedHours[String(oldJob.ticketNumber)]={sessionCount:workSessions.filter(item=>String(item.ticketNumber)===String(oldJob.ticketNumber)).length,hours};
+        }
+        rememberRecentlyClosedWorkSession(closed.sessionId);
+        closeHourlyWorkReminder();clearTimerSnapshot();
+        if(timerState[oldKey])timerState[oldKey].running=false;
+        stopTimerInterval();activeTimerKey='';
+        if(completedTimerKey===oldKey){completedTimerKey='';completedTimerEndedAt=0}
+      }
       async function closeActiveWorkSession(punchOutAt){
+        if(punchInRequestInFlight)return false;
         closeHourlyWorkReminder();if(!activeWorkSession||!activeWorkSession.sessionId)return true;
         if(punchOutRequestInFlight)return false;
-        punchOutRequestInFlight=true;
+        punchOutRequestInFlight=true;++punchMutationGeneration;
         const pendingTicket=String(activeWorkSession.ticketNumber||'');
         const pendingSessionKey=activeWorkSession.timerKey||pendingTicket;
         punchOutPendingKeys.add(pendingSessionKey);
@@ -3528,7 +3562,7 @@ OVER 00:00:00</button>
         }catch(err){scheduleOrphanPunchCheck();alert('Punch Out could not be saved: '+err.message);return false}
         finally{
           punchOutPendingKeys.delete(pendingSessionKey);
-          punchOutRequestInFlight=false;
+          punchOutRequestInFlight=false;++punchMutationGeneration;
           const currentStopBtn=document.getElementById('activeJobStopBtn');
           if(currentStopBtn){currentStopBtn.removeAttribute('aria-busy');if(activeWorkSession&&activeWorkSession.sessionId){currentStopBtn.disabled=false;currentStopBtn.textContent=originalStopText||'Punch Out'}}
           if(activeWorkSession&&activeWorkSession.sessionId)setJobDetailsPunchPending(pendingTicket,false);
@@ -3536,20 +3570,67 @@ OVER 00:00:00</button>
         }
       }
       function setJobDetailsPunchPending(ticket,pending,label='Saving…'){const btn=document.getElementById('jobDetailsPunchBtn');if(!btn||String(jobDetailsTicket||'')!==String(ticket||''))return;if(pending){btn.disabled=true;btn.classList.add('is-loading');btn.innerHTML=PUNCH_LOADING_ICON+'<span>'+escapeHtml(label)+'</span>'}else{const job=jobs.find(item=>String(item.ticketNumber||'')===String(ticket||''));if(job){btn.classList.remove('is-loading');renderJobDetailsPunchControl(job)}}}
-      async function beginWorkSessionForKey(key,workType,workDescription,workSetId='',punchInAt='',workloadScore=0,serviceOption=''){
-        const job=jobs.find(j=>timerKeyFor(j)===key);if(!job)return false;const workdayState=currentWorkdayState();if(workdayState!=='WORKING'&&!isAutoWorkdayFreeTime()){alert(workdayState==='LUNCH'?'Lunch is active. Punch back in from lunch before starting a job.':'Punch in to your workday before starting a job.');return false}if(activeAdminSession&&!await endActiveAdminSession())return false;
-        setJobDetailsPunchPending(job.ticketNumber,true,'Punching In…');try{const payload={action:'beginWorkSession',ticketNumber:job.ticketNumber,workType,workDescription,workSetId,jobWorkloadScore:normalizeWorkloadScore(job.workloadScore)||0};if(punchInAt)payload.punchInAt=punchInAt;if(workType==='New Change Order'){payload.serviceOption=serviceOption||serviceRevision(job);if(!payload.serviceOption)throw new Error('Choose a change turnaround before punching in.');if(normalizeWorkloadScore(workloadScore))payload.workloadScore=normalizeWorkloadScore(workloadScore);const pending=pendingChangeOrderIntakeForJob(job);if(pending){payload.changeOrderIntakeId=String(pending.changeOrderIntakeId||'');payload.changeOrderNumber=Number(pending.changeOrderNumber||0)}}const data=await punchApiPost(payload);if(!data.success)throw new Error(data.error||'Unable to punch in');applyPlanningPayload(data);const session=data.session;if(data.workSet&&!workSets.some(set=>set.workSetId===data.workSet.workSetId))workSets.push(data.workSet);if(data.pendingChangeOrderNotes!==undefined)job.pendingChangeOrderNotes=String(data.pendingChangeOrderNotes||'');if(data.changeOrderIntake){const idx=changeOrderIntakes.findIndex(item=>item.changeOrderIntakeId===data.changeOrderIntake.changeOrderIntakeId);if(idx>=0)changeOrderIntakes[idx]=data.changeOrderIntake;else changeOrderIntakes.push(data.changeOrderIntake)}workSessions.push(session);applyWorkSessionContext(session,key);saveActiveWorkSession({...session,timerKey:key});renderActiveJobBar();renderWorkUtilization();return true}catch(err){scheduleOrphanPunchCheck();alert('Punch In could not be saved: '+err.message);return false}finally{setJobDetailsPunchPending(job.ticketNumber,false)}
+      async function beginWorkSessionForKey(key,workType,workDescription,workSetId='',punchInAt='',workloadScore=0,serviceOption='',approvedSwitchId=undefined){
+        const job=jobs.find(j=>timerKeyFor(j)===key);
+        if(!job||String(job.status||'')==='Completed'||punchInRequestInFlight||punchOutRequestInFlight)return false;
+        const workdayState=currentWorkdayState();
+        if(workdayState!=='WORKING'&&!isAutoWorkdayFreeTime()){
+          alert(workdayState==='LUNCH'?'Lunch is active. Punch back in from lunch before starting a job.':'Punch in to your workday before starting a job.');return false
+        }
+        const payload={action:'beginWorkSession',ticketNumber:job.ticketNumber,workType,workDescription,workSetId,jobWorkloadScore:normalizeWorkloadScore(job.workloadScore)||0};
+        if(punchInAt)payload.punchInAt=punchInAt;
+        if(workType==='New Change Order'){
+          payload.serviceOption=serviceOption||serviceRevision(job);
+          if(!payload.serviceOption){alert('Choose a change turnaround before punching in.');return false}
+          if(normalizeWorkloadScore(workloadScore))payload.workloadScore=normalizeWorkloadScore(workloadScore);
+          const pending=pendingChangeOrderIntakeForJob(job);
+          if(pending){payload.changeOrderIntakeId=String(pending.changeOrderIntakeId||'');payload.changeOrderNumber=Number(pending.changeOrderNumber||0)}
+        }
+        let switchFromId;
+        if(approvedSwitchId!==undefined&&String(activeWorkSession?.sessionId||'')===approvedSwitchId){
+          switchFromId=approvedSwitchId;
+        }else{
+          switchFromId=confirmJobSwitch(job);
+        }
+        if(switchFromId===null)return false;
+        if(switchFromId){
+          if(punchInAt){alert('Punch out of the current session before recovering an earlier punch.');return false}
+          payload.switchFromSessionId=switchFromId;
+        }
+        punchInRequestInFlight=true;++punchMutationGeneration;
+        setJobDetailsPunchPending(job.ticketNumber,true,switchFromId?'Switching Jobs…':'Punching In…');
+        try{
+          if(activeAdminSession&&!await endActiveAdminSession())return false;
+          const data=await punchApiPost(payload);
+          if(!data.success||!data.session||data.session.punchOut)throw new Error(data.error||'Unable to confirm Punch In');
+          if(switchFromId)applySwitchedSession(data,switchFromId);
+          applyPlanningPayload(data);
+          const session=data.session;
+          if(data.workSet&&!workSets.some(set=>set.workSetId===data.workSet.workSetId))workSets.push(data.workSet);
+          if(data.pendingChangeOrderNotes!==undefined)job.pendingChangeOrderNotes=String(data.pendingChangeOrderNotes||'');
+          if(data.changeOrderIntake){const idx=changeOrderIntakes.findIndex(item=>item.changeOrderIntakeId===data.changeOrderIntake.changeOrderIntakeId);if(idx>=0)changeOrderIntakes[idx]=data.changeOrderIntake;else changeOrderIntakes.push(data.changeOrderIntake)}
+          const existing=workSessions.findIndex(item=>String(item.sessionId)===String(session.sessionId));
+          if(existing>=0)workSessions[existing]=session;else workSessions.push(session);
+          ensureTimerState(job);applyWorkSessionContext(session,key);saveActiveWorkSession({...session,timerKey:key});
+          renderActiveJobBar();renderWorkUtilization();renderNotificationTray();
+          if(document.getElementById('productivityModalBackdrop')?.classList.contains('open'))renderProductivityModal();
+          return true
+        }catch(err){
+          scheduleOrphanPunchCheck();alert((switchFromId?'Job switch':'Punch In')+' could not be confirmed: '+err.message);return false
+        }finally{
+          punchInRequestInFlight=false;++punchMutationGeneration;setJobDetailsPunchPending(job.ticketNumber,false)
+        }
       }
       async function resumeWorkSessionForKey(key,punchInAt=''){const context=workContextByKey[key];if(!context||!context.workSetId)return false;return beginWorkSessionForKey(key,context.workType,context.workDescription,context.workSetId,punchInAt)}
-      async function requestStartTimer(key){
-        const job=jobs.find(j=>timerKeyFor(j)===key);if(!job)return;if(activeWorkSession&&activeWorkSession.sessionId){alert(`Ticket ${activeWorkSession.ticketNumber} already has an active punch. Punch out of that session before starting another job.`);return}
+      async function requestStartTimer(key,approvedSwitchId=undefined){
+        const job=jobs.find(j=>timerKeyFor(j)===key);if(!job||pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return;
         let target=currentJobDetailsTarget(job);if(!target)return;
         const pendingIntake=pendingChangeOrderIntakeForJob(job);const pendingNotes=pendingIntake?(combinedChangeOrderNotes(pendingIntake)||String(job.pendingChangeOrderNotes||'').trim()):String(job.pendingChangeOrderNotes||'').trim();
         if(pendingIntake||pendingNotes){target={kind:'change-order',number:Number(pendingIntake&&pendingIntake.changeOrderNumber||0),workType:'New Change Order',workSetId:'',description:pendingNotes||'Change Order',label:'New Change Order',workloadScore:normalizeWorkloadScore(pendingIntake&&pendingIntake.workloadScore)||normalizeWorkloadScore(job.workloadScore)||0}}
         const intake=changeOrderIntakesForJob(job).find(item=>Number(item.changeOrderNumber||0)===Number(target.number||0))||pendingIntake;
         const workloadScore=normalizeWorkloadScore(target.workloadScore)||normalizeWorkloadScore(intake&&intake.workloadScore)||normalizeWorkloadScore(job.workloadScore)||0;
-        if(target.workType==='New Change Order'&&!serviceRevision(job)){openJobDetailsPunchIn(job,target.kind,target.number||0);return}
-        await startPunchInDirect(job,{...target,workloadScore});
+        if(target.workType==='New Change Order'&&!serviceRevision(job)){openJobDetailsPunchIn(job,target.kind,target.number||0,approvedSwitchId);return}
+        await startPunchInDirect(job,{...target,workloadScore},null,approvedSwitchId);
       }
       function jobDetailsPunchTarget(job,kind,number=0){
         if(!job)return null;const ticket=Number(job.ticketNumber||0);let set=null;let record=null;let workType='';let workSetId='';let description='';let label='Initial Request';let workloadScore=0;
@@ -3568,26 +3649,26 @@ OVER 00:00:00</button>
         if(!description)description=label;
         return {kind,number:Number(number||0),workType,workSetId,description,label,workloadScore};
       }
-      function openJobDetailsPunchIn(job,kind,number=0){
+      function openJobDetailsPunchIn(job,kind,number=0,approvedSwitchId=undefined){
         if(!legacyBootstrapReady){alert('Workday and Admin session status is still loading. Please try again in a moment.');return}
         const key=timerKeyFor(job);const target=jobDetailsPunchTarget(job,kind,number);if(!target)return;
-        if(activeWorkSession&&activeWorkSession.sessionId){alert(`Ticket ${activeWorkSession.ticketNumber} already has an active punch. Punch out of that session before starting another section.`);return}
-        pendingPunchPreset={kind,number:target.number,workType:target.workType,workSetId:target.workSetId,label:target.label};pendingPunchTimerKey=key;
+        if(pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return;
+        if(cardPunchIsActive(job)){alert('You are already punched into this job. Punch out before starting another section.');return}
+        pendingPunchPreset={kind,number:target.number,workType:target.workType,workSetId:target.workSetId,label:target.label,approvedSwitchId};pendingPunchTimerKey=key;
         const backdrop=document.getElementById('punchInModalBackdrop');backdrop.classList.add('punch-in-targeted');
         document.getElementById('punchInModalTitle').textContent=`Punch In — ${target.label}`;populatePunchInChoices(job);
         const type=document.getElementById('punchInWorkType');const setSelect=document.getElementById('punchInWorkSet');const area=document.getElementById('punchInWorkDescription');
         type.value=target.workType;setSelect.value=target.workSetId;area.readOnly=false;area.value=target.description;updatePunchInFields();if(target.workType==='Continuing Initial Draft'||target.workType==='Continuing Change Order')area.readOnly=true;
         document.getElementById('punchInWorkloadScore').value=target.workType==='New Change Order'?serviceRevision(job):'';updatePunchInSubmitState();backdrop.classList.add('open');
       }
-      async function startPunchInDirect(job,target,sourceButton=null){
-        if(!legacyBootstrapReady){alert('Workday and Admin session status is still loading. Please try again in a moment.');return false}if(!job||!target)return false;const key=timerKeyFor(job);if(!key||pendingPunchKeys.has(key))return false;
-        if(activeWorkSession&&activeWorkSession.sessionId){alert(`Ticket ${activeWorkSession.ticketNumber} already has an active punch. Punch out of that session before starting another job.`);return false}
-        if(target.workType==='New Change Order'&&!serviceRevision(job)){openJobDetailsPunchIn(job,target.kind,target.number||0);return false}
+      async function startPunchInDirect(job,target,sourceButton=null,approvedSwitchId=undefined){
+        if(!legacyBootstrapReady){alert('Workday and Admin session status is still loading. Please try again in a moment.');return false}if(!job||!target)return false;const key=timerKeyFor(job);if(!key||pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return false;
+        if(target.workType==='New Change Order'&&!serviceRevision(job)){openJobDetailsPunchIn(job,target.kind,target.number||0,approvedSwitchId);return false}
         const originalHtml=sourceButton?sourceButton.innerHTML:'';pendingPunchKeys.add(key);
         if(sourceButton){sourceButton.disabled=true;sourceButton.classList.add('is-loading');sourceButton.innerHTML=PUNCH_LOADING_ICON+'<span>Punching In…</span>';sourceButton.setAttribute('aria-busy','true')}
         setJobDetailsPunchPending(job.ticketNumber,true,'Punching In…');renderQueue();renderBoard();
         try{
-          const started=await beginWorkSessionForKey(key,target.workType,target.description,target.workSetId,'',serviceScore(serviceRevision(job))||target.workloadScore||0,serviceRevision(job));if(!started)return false;
+          const started=await beginWorkSessionForKey(key,target.workType,target.description,target.workSetId,'',serviceScore(serviceRevision(job))||target.workloadScore||0,serviceRevision(job),approvedSwitchId);if(!started)return false;
           await startTimerInternal(key);if(jobDetailsTicket)renderJobDetailsModal();return true;
         }finally{
           pendingPunchKeys.delete(key);renderQueue();renderBoard();renderActiveJobBar();
@@ -3675,7 +3756,8 @@ OVER 00:00:00</button>
       }
       function scheduleOrphanPunchCheck(delay=1000){setTimeout(()=>{checkForOrphanPunch().then(()=>renderNotificationTray()).catch(()=>{})},delay)}
       async function checkForOrphanPunch(refreshAuth=false){
-        if(orphanPunchCheckInFlight)return;orphanPunchCheckInFlight=true;
+        if(orphanPunchCheckInFlight||punchInRequestInFlight||punchOutRequestInFlight)return;orphanPunchCheckInFlight=true;
+        const generation=punchMutationGeneration;
         try{
           let data=null;
           if(!d1FastPathReady()){
@@ -3686,7 +3768,7 @@ OVER 00:00:00</button>
           const res=await fetch(base+'/punch/open',{method:'GET',headers:{Authorization:'Bearer '+d1FastPath.token}});
           if(!res.ok)throw new Error('D1 active punch check failed ('+res.status+').');
           data=await res.json();
-          if(!data||!data.success)return;
+          if(!data||!data.success||punchInRequestInFlight||generation!==punchMutationGeneration)return;
           if(Array.isArray(data.workdayPunches))workdayPunches=data.workdayPunches;if(data.autoWorkday)autoWorkdayConfig=data.autoWorkday;
           const open=data.openWorkSession||null;const activeId=activeWorkSession&&activeWorkSession.sessionId?String(activeWorkSession.sessionId):'';const backendId=open&&open.sessionId?String(open.sessionId):'';
           if(!backendId){if(activeId)clearBackendClosedActiveSession();workSessions=workSessions.filter(session=>session.punchOut||wasWorkSessionRecentlyClosed(session.sessionId));renderQueue();renderBoard();renderWorkUtilization();renderNotificationTray();return}
@@ -3744,7 +3826,7 @@ OVER 00:00:00</button>
       function activeWorkSectionLabel(session){if(!session)return '';if(session.workSetType==='Change Order')return `Change Order ${Number(session.changeOrderNumber||0)||''}`.trim();return 'Initial Request'}
       function updateActiveJobBarTimers(){if(activeWorkSession){const elapsed=formatActiveSessionElapsed();document.querySelectorAll('[data-active-job-session-time]').forEach(el=>{el.textContent=elapsed});checkHourlyWorkReminder()}updateJobDetailsAccumulatedTime()}
       function jobDetailsActiveJobBarMarkup(job){if(!activeWorkSession||!activeWorkSession.sessionId||String(activeWorkSession.ticketNumber||'')!==String(job.ticketNumber||''))return '';const title=job.title||job.displayTitle||`Ticket ${activeWorkSession.ticketNumber}`;const section=activeWorkSectionLabel(activeWorkSession);const type=String(activeWorkSession.workType||'').trim();return `<div class="active-job-bar show job-details-active-job-bar" id="jobDetailsActiveJobBar" role="status" aria-live="polite"><div class="active-job-main"><span class="active-job-dot" aria-hidden="true"></span><div class="active-job-copy"><div class="active-job-kicker">Active Job</div><div class="active-job-title">${escapeHtml(title)}</div><div class="active-job-meta">${escapeHtml([section,type].filter(Boolean).join(' · '))}</div></div></div><div class="active-job-times"><div class="active-job-time"><span class="active-job-time-label">Session</span><span class="active-job-time-value" data-active-job-session-time>${formatActiveSessionElapsed()}</span></div></div></div>`}
-      function renderActiveJobBar(){const bar=document.getElementById('activeJobBar');if(!bar)return;const hasActive=!!(activeWorkSession&&activeWorkSession.sessionId);const activeKey=hasActive?(activeWorkSession.timerKey||activeTimerKey||String(activeWorkSession.ticketNumber||'')):'';const punchOutPending=!!(hasActive&&(punchOutRequestInFlight||punchOutPendingKeys.has(activeKey)));const stopBtn=document.getElementById('activeJobStopBtn');if(stopBtn){stopBtn.disabled=!hasActive||punchOutPending;stopBtn.classList.toggle('is-loading',punchOutPending);if(punchOutPending){stopBtn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';stopBtn.setAttribute('aria-busy','true')}else{stopBtn.textContent='Punch Out';stopBtn.removeAttribute('aria-busy')}}const detailsOpen=document.getElementById('jobDetailsModalBackdrop')?.classList.contains('open');const activeDetailsOpen=hasActive&&detailsOpen&&String(jobDetailsTicket||'')===String(activeWorkSession.ticketNumber||'');bar.classList.toggle('show',hasActive&&!activeDetailsOpen);renderFocusCountdown();if(!hasActive)return;const job=jobs.find(j=>String(j.ticketNumber||'')===String(activeWorkSession.ticketNumber||''));const title=job?(job.title||job.displayTitle||`Ticket ${activeWorkSession.ticketNumber}`):`Ticket ${activeWorkSession.ticketNumber}`;const section=activeWorkSectionLabel(activeWorkSession);const type=String(activeWorkSession.workType||'').trim();document.getElementById('activeJobTitle').textContent=title;document.getElementById('activeJobMeta').textContent=[section,type].filter(Boolean).join(' · ');updateActiveJobBarTimers()}
+      function renderActiveJobBar(){const bar=document.getElementById('activeJobBar');if(!bar)return;const hasActive=!!(activeWorkSession&&activeWorkSession.sessionId);const activeKey=hasActive?(activeWorkSession.timerKey||activeTimerKey||String(activeWorkSession.ticketNumber||'')):'';const punchOutPending=!!(hasActive&&(punchOutRequestInFlight||punchOutPendingKeys.has(activeKey)));const stopBtn=document.getElementById('activeJobStopBtn');if(stopBtn){stopBtn.disabled=!hasActive||punchOutPending||punchInRequestInFlight||pendingPunchKeys.size>0;stopBtn.classList.toggle('is-loading',punchOutPending);if(punchOutPending){stopBtn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';stopBtn.setAttribute('aria-busy','true')}else{stopBtn.textContent='Punch Out';stopBtn.removeAttribute('aria-busy')}}const detailsOpen=document.getElementById('jobDetailsModalBackdrop')?.classList.contains('open');const activeDetailsOpen=hasActive&&detailsOpen&&String(jobDetailsTicket||'')===String(activeWorkSession.ticketNumber||'');bar.classList.toggle('show',hasActive&&!activeDetailsOpen);renderFocusCountdown();if(!hasActive)return;const job=jobs.find(j=>String(j.ticketNumber||'')===String(activeWorkSession.ticketNumber||''));const title=job?(job.title||job.displayTitle||`Ticket ${activeWorkSession.ticketNumber}`):`Ticket ${activeWorkSession.ticketNumber}`;const section=activeWorkSectionLabel(activeWorkSession);const type=String(activeWorkSession.workType||'').trim();document.getElementById('activeJobTitle').textContent=title;document.getElementById('activeJobMeta').textContent=[section,type].filter(Boolean).join(' · ');updateActiveJobBarTimers()}
       function openActiveJobDetails(){if(!activeWorkSession)return;const ticket=String(activeWorkSession.ticketNumber||'');openJobDetailsModal(ticket);requestAnimationFrame(()=>{const key=activeWorkSession.workSetType==='Change Order'?`co-${Number(activeWorkSession.changeOrderNumber||0)}`:'initial';const section=document.querySelector(`#jobDetailsBody [data-job-details-section="${CSS.escape(key)}"]`);if(section)section.scrollIntoView({behavior:'smooth',block:'center'})})}
       async function stopActiveJobFromBar(){if(!activeWorkSession)return;const btn=document.getElementById('activeJobStopBtn');const key=activeWorkSession.timerKey||activeTimerKey||String(activeWorkSession.ticketNumber||'');if(!key||pendingPunchKeys.has(key)||punchOutRequestInFlight)return;if(btn){btn.disabled=true;btn.classList.add('is-loading');btn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';btn.setAttribute('aria-busy','true')}try{const stopped=await pauseTimer(key);if(stopped){renderActiveJobBar();if(jobDetailsTicket)renderJobDetailsModal()}}finally{renderActiveJobBar()}}
       async function stopActiveJobFromDetails(){if(!activeWorkSession)return;const btn=document.getElementById('jobDetailsActiveJobStopBtn');const key=activeWorkSession.timerKey||activeTimerKey||String(activeWorkSession.ticketNumber||'');if(!key||!btn||pendingPunchKeys.has(key)||punchOutRequestInFlight)return;const originalHtml=btn.innerHTML;btn.disabled=true;btn.classList.add('is-loading');btn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';try{const stopped=await pauseTimer(key);if(stopped){renderActiveJobBar();if(jobDetailsTicket)renderJobDetailsModal()}}finally{if(document.body.contains(btn)){btn.disabled=false;btn.classList.remove('is-loading');btn.innerHTML=originalHtml}}}
@@ -3755,7 +3837,7 @@ OVER 00:00:00</button>
         activeTimerInterval=setInterval(()=>{const state=timerState[key];if(!state||!state.running)return;saveTimerSnapshot(key);updateActiveJobBarTimers()},1000);updateActiveJobBarTimers();
       }
       async function pauseTimer(key,{render=true}={}){
-        if(pendingPunchKeys.has(key))return false;
+        if(pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return false;
         const state=timerState[key];
         if(!state)return false;
         pendingPunchKeys.add(key);
@@ -4108,8 +4190,8 @@ OVER 00:00:00</button>
       }
       function closeBoardMoveMenus(){document.querySelectorAll('#job-priority-app .move-menu.open').forEach(menu=>menu.classList.remove('open'))}
       function cardPunchIsActive(job){return !!(activeWorkSession&&activeWorkSession.sessionId&&String(activeWorkSession.ticketNumber||'')===String(job&&job.ticketNumber||''))}
-      function cardPunchControlMarkup(job){if(!job||String(job.status||'')==='Completed')return '';const key=timerKeyFor(job);const active=cardPunchIsActive(job);const locked=!!(activeWorkSession&&activeWorkSession.sessionId&&String(activeWorkSession.ticketNumber||'')!==String(job.ticketNumber||''));const busy=pendingPunchKeys.has(key)||(active&&punchOutRequestInFlight);const disabled=boardWarmActive||!legacyBootstrapReady||busy||locked;const icon=busy?PUNCH_LOADING_ICON:(active?CARD_PUNCH_OUT_ICON:CARD_PUNCH_IN_ICON);const label=busy?(active?'Punching Out…':'Punching In…'):active?'Punch Out':locked?`Punch unavailable while ${activePunchDisplayLabel()} is active`:'Punch In to latest work section';return `<button class="card-punch-btn${busy?' is-loading':''}" type="button" data-card-punch-ticket="${escapeHtml(String(job.ticketNumber||''))}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" ${disabled?'disabled':''}>${icon}</button>`}
-      async function handleCardPunchControl(button){const ticket=String(button&&button.getAttribute('data-card-punch-ticket')||'');const job=jobs.find(item=>String(item.ticketNumber||'')===ticket);if(!job||button.disabled||boardWarmActive||!legacyBootstrapReady)return;const key=timerKeyFor(job);if(pendingPunchKeys.has(key))return;if(cardPunchIsActive(job)){button.disabled=true;button.classList.add('is-loading');button.innerHTML=PUNCH_LOADING_ICON;button.title='Punching Out…';button.setAttribute('aria-label','Punching Out…');button.setAttribute('aria-busy','true');try{await pauseTimer(key)}catch(err){alert('Punch Out could not be saved: '+err.message)}finally{button.removeAttribute('aria-busy')}return}if(activeWorkSession&&activeWorkSession.sessionId){alert(`Ticket ${activeWorkSession.ticketNumber} already has an active punch. Punch out before starting another job.`);return}if(String(job.status||'')==='Completed')return;const latest=currentJobDetailsTarget(job);if(!latest)return;const target=jobDetailsPunchTarget(job,latest.kind,latest.number||0);if(!target)return;await startPunchInDirect(job,target,button)}
+      function cardPunchControlMarkup(job){if(!job||String(job.status||'')==='Completed')return '';const key=timerKeyFor(job);const active=cardPunchIsActive(job);const switching=!!(activeWorkSession&&activeWorkSession.sessionId&&!active);const busy=pendingPunchKeys.has(key)||(active&&punchOutRequestInFlight);const disabled=boardWarmActive||!legacyBootstrapReady||busy||pendingPunchKeys.size>0||punchInRequestInFlight||punchOutRequestInFlight;const icon=busy?PUNCH_LOADING_ICON:(active?CARD_PUNCH_OUT_ICON:CARD_PUNCH_IN_ICON);const label=busy?(active?'Punching Out…':'Punching In…'):active?'Punch Out':switching?`Punch In — switch from ${activePunchDisplayLabel()}`:'Punch In to latest work section';return `<button class="card-punch-btn${busy?' is-loading':''}" type="button" data-card-punch-ticket="${escapeHtml(String(job.ticketNumber||''))}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" ${disabled?'disabled':''}>${icon}</button>`}
+      async function handleCardPunchControl(button){const ticket=String(button&&button.getAttribute('data-card-punch-ticket')||'');const job=jobs.find(item=>String(item.ticketNumber||'')===ticket);if(!job||button.disabled||boardWarmActive||!legacyBootstrapReady)return;const key=timerKeyFor(job);if(pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return;if(cardPunchIsActive(job)){button.disabled=true;button.classList.add('is-loading');button.innerHTML=PUNCH_LOADING_ICON;button.title='Punching Out…';button.setAttribute('aria-label','Punching Out…');button.setAttribute('aria-busy','true');try{await pauseTimer(key)}catch(err){alert('Punch Out could not be saved: '+err.message)}finally{button.removeAttribute('aria-busy')}return}if(String(job.status||'')==='Completed')return;const latest=currentJobDetailsTarget(job);if(!latest)return;const target=jobDetailsPunchTarget(job,latest.kind,latest.number||0);if(!target)return;await startPunchInDirect(job,target,button)}
       function renderQueue(activeJobs=getWSIWONJobs()){
         const q=document.getElementById('queue'); q.innerHTML=''; const active=activeJobs; const todayValue=todayISO();
         if(!active.length){document.getElementById('eodMessage').style.display='none';q.innerHTML='<div class="muted">No actionable jobs.</div>';return}
@@ -4130,9 +4212,7 @@ OVER 00:00:00</button>
           const jobTimer=ensureTimerState(j);
           const punchPending=pendingPunchKeys.has(key);
           const isActivelyPunched=cardPunchIsActive(j);
-          const punchLocked=!!(activeWorkSession&&activeWorkSession.sessionId&&!isActivelyPunched);
-          const timerLabel=punchPending?PUNCH_LOADING_ICON:((jobTimer.running||isActivelyPunched)?PUNCH_OUT_ICON:(punchLocked?PUNCH_DISABLED_ICON:PUNCH_IN_ICON));
-          const timerActionLabel=punchPending?'Saving…':((jobTimer.running||isActivelyPunched)?'Punch Out':(punchLocked?`Currently punched in to ${activePunchDisplayLabel()}. Punch out before starting another job.`:'Punch In'));
+
           const ticket=escapeHtml(String(j.ticketNumber||''));
           const current=escapeHtml(j.status);
           const clientId=escapeHtml(String(j.primaryClientId||j.primaryClientID||j.clientId||''));
@@ -4531,17 +4611,17 @@ OVER 00:00:00</button>
         if(boardWarmActive||!legacyBootstrapReady){btn.disabled=true;btn.title='Punch controls unlock after session status loads.';btn.setAttribute('aria-label','Punch controls are loading');return}
         const thisJobActive=activeWorkSession&&activeWorkSession.sessionId&&String(activeWorkSession.ticketNumber||'')===String(job.ticketNumber||'');
         const otherJobActive=activeWorkSession&&activeWorkSession.sessionId&&!thisJobActive;
-        if(thisJobActive){const key=timerKeyFor(job);const punchPending=punchOutPendingKeys.has(key)||punchOutRequestInFlight;if(punchPending){btn.disabled=true;btn.classList.add('is-loading');btn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';btn.title='Saving Punch Out…';btn.setAttribute('aria-label','Punching Out…')}else{btn.disabled=false;btn.classList.remove('is-loading');btn.innerHTML=PUNCH_OUT_ICON+'<span>Punch Out</span>';btn.title='Punch out of the active work session';btn.setAttribute('aria-label','Punch Out')}return}
+        if(thisJobActive){const key=timerKeyFor(job);const punchPending=punchOutPendingKeys.has(key)||punchOutRequestInFlight;if(punchPending){btn.disabled=true;btn.classList.add('is-loading');btn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';btn.title='Saving Punch Out…';btn.setAttribute('aria-label','Punching Out…')}else{btn.disabled=!!(punchInRequestInFlight||pendingPunchKeys.size);btn.classList.remove('is-loading');btn.innerHTML=PUNCH_OUT_ICON+'<span>Punch Out</span>';btn.title='Punch out of the active work session';btn.setAttribute('aria-label','Punch Out')}return}
         btn.innerHTML=PUNCH_IN_ICON+'<span>Punch In</span>';
-        if(otherJobActive){btn.disabled=true;btn.title=`Ticket ${activeWorkSession.ticketNumber} is currently active.`;btn.setAttribute('aria-label','Punch In unavailable while another job is active');return}
+        if(pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight){btn.disabled=true;return}
         if(String(job.status||'')==='Completed'){btn.disabled=true;btn.title='Completed jobs cannot be punched in.';btn.setAttribute('aria-label','Punch In unavailable for completed job');return}
-        btn.disabled=false;const target=currentJobDetailsTarget(job);const label=target&&target.label?target.label:'current work';btn.title=`Punch in to ${label}`;btn.setAttribute('aria-label',`Punch In — ${label}`)
+        btn.disabled=false;const target=currentJobDetailsTarget(job);const label=target&&target.label?target.label:'current work';btn.title=otherJobActive?`Switch from ${activePunchDisplayLabel()} and punch in to ${label}`:`Punch in to ${label}`;btn.setAttribute('aria-label',`Punch In — ${label}`)
       }
       async function handleJobDetailsPunchControl(){
-        const job=jobs.find(item=>String(item.ticketNumber||'')===String(jobDetailsTicket));if(!job)return;const btn=document.getElementById('jobDetailsPunchBtn');if(!btn)return;
+        const job=jobs.find(item=>String(item.ticketNumber||'')===String(jobDetailsTicket));if(!job||pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return;const btn=document.getElementById('jobDetailsPunchBtn');if(!btn)return;
         const thisJobActive=activeWorkSession&&activeWorkSession.sessionId&&String(activeWorkSession.ticketNumber||'')===String(job.ticketNumber||'');
         if(thisJobActive){const key=activeWorkSession.timerKey||activeTimerKey||timerKeyFor(job);if(pendingPunchKeys.has(key)||punchOutRequestInFlight)return;btn.disabled=true;btn.classList.add('is-loading');btn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching Out…</span>';btn.title='Saving Punch Out…';btn.setAttribute('aria-label','Punching Out…');btn.setAttribute('aria-busy','true');try{const stopped=await pauseTimer(key);if(stopped&&jobDetailsTicket)renderJobDetailsModal()}finally{const currentBtn=document.getElementById('jobDetailsPunchBtn');if(currentBtn){currentBtn.removeAttribute('aria-busy');currentBtn.classList.remove('is-loading');renderJobDetailsPunchControl(job)}}return}
-        if(activeWorkSession&&activeWorkSession.sessionId){alert(`Ticket ${activeWorkSession.ticketNumber} already has an active punch. Punch out before starting another job.`);return}
+        
         const target=currentJobDetailsTarget(job);if(!target)return;const intake=changeOrderIntakesForJob(job).find(item=>Number(item.changeOrderNumber||0)===Number(target.number||0))||pendingChangeOrderIntakeForJob(job);target.workloadScore=normalizeWorkloadScore(intake&&intake.workloadScore)||normalizeWorkloadScore(job.workloadScore)||target.workloadScore||0;if(target.workType==='New Change Order'&&!target.workloadScore){openJobDetailsPunchIn(job,target.kind,target.number||0);return}startPunchInDirect(job,target,btn)
       }
       const ACTION_ITEMS_FORMAT='jtp-action-items-v2';
@@ -5064,10 +5144,8 @@ OVER 00:00:00</button>
       async function quickClientReviewReturnAndPunch(ticket){
         const job=jobs.find(j=>String(j.ticketNumber||'')===String(ticket));
         if(!job||job.status!=='Client Review')return;
-        if(activeWorkSession&&activeWorkSession.sessionId){
-          alert(`Ticket ${activeWorkSession.ticketNumber} already has an active punch. Punch out of that session before starting another job.`);
-          return;
-        }
+        if(pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return;
+        const approvedSwitchId=confirmJobSwitch(job);if(approvedSwitchId===null)return;
         document.querySelectorAll('#job-priority-app .move-menu.open').forEach(m=>m.classList.remove('open'));
         const proxy=document.createElement('button');
         proxy.setAttribute('data-move-ticket',String(ticket));
@@ -5076,12 +5154,13 @@ OVER 00:00:00</button>
         try{
           const moved=await changeJobStatusFromMenu(proxy);
           if(!moved)return;
-          await requestStartTimer(timerKeyFor(job));
+          await requestStartTimer(timerKeyFor(job),approvedSwitchId);
         }catch(err){
           alert('Move to To Do & Punch In could not be started: '+err.message);
         }
       }
       async function changeJobStatusFromMenu(button){
+        if(punchInRequestInFlight||punchOutRequestInFlight||pendingPunchKeys.size)return false;
         const startedWarm=boardWarmActive;
         const ticket=button.getAttribute('data-move-ticket');
         const requestedOldStatus=button.getAttribute('data-old-status');
@@ -5969,10 +6048,10 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
         return true;
       }
       async function checkMidnightRollover(force=false){
-        if(!backendReady||midnightRolloverInFlight||PREVIEW_MODE)return;
+        if(!backendReady||midnightRolloverInFlight||punchInRequestInFlight||punchOutRequestInFlight||PREVIEW_MODE)return;
         const currentKey=workdayKey();if(!midnightObservedKey)midnightObservedKey=currentKey;if(!force&&currentKey===midnightObservedKey)return;
-        midnightRolloverInFlight=true;const oldWorkSession=activeWorkSession?{...activeWorkSession}:null;const oldAdminSession=activeAdminSession?{...activeAdminSession}:null;
-        try{const data=await d1FastWorkdayClockReconcile();if(!data.success)throw new Error(data.error||'D1 midnight rollover failed');if(applyMidnightRolloverResponse(data,oldWorkSession,oldAdminSession))midnightObservedKey=currentKey}
+        midnightRolloverInFlight=true;const generation=punchMutationGeneration;const oldWorkSession=activeWorkSession?{...activeWorkSession}:null;const oldAdminSession=activeAdminSession?{...activeAdminSession}:null;
+        try{const data=await d1FastWorkdayClockReconcile();if(!data.success)throw new Error(data.error||'D1 midnight rollover failed');if(generation===punchMutationGeneration&&!punchInRequestInFlight&&applyMidnightRolloverResponse(data,oldWorkSession,oldAdminSession))midnightObservedKey=currentKey}
         catch(err){console.warn('D1 midnight rollover will retry:',err)}finally{midnightRolloverInFlight=false}
       }
       let pendingActionButton=null;let pendingActionButtonTimer=null;
@@ -7473,7 +7552,7 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
       document.getElementById('closeOpenAtTimeBtn').addEventListener('click',openCloseOpenAtTimeModal);
       document.getElementById('punchInStartBtn').addEventListener('click',async()=>{
         const key=pendingPunchTimerKey;
-        if(!key||pendingPunchKeys.has(key))return;
+        if(!key||pendingPunchKeys.size||punchInRequestInFlight||punchOutRequestInFlight)return;
         const workType=document.getElementById('punchInWorkType').value;
         const workDescription=document.getElementById('punchInWorkDescription').value.trim();
         const workSetId=document.getElementById('punchInWorkSet').value;
@@ -7489,12 +7568,7 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
         startBtn.innerHTML=PUNCH_LOADING_ICON+'<span>Punching In…</span>';
         renderQueue();
         try{
-          if(activeTimerKey&&activeTimerKey!==key){
-            const oldKey=activeTimerKey;
-            const paused=await pauseTimer(oldKey);
-            if(!paused)return;
-          }
-          const started=await beginWorkSessionForKey(key,workType,workDescription,workSetId,'',workloadScore,document.getElementById('punchInWorkloadScore').value);
+          const started=await beginWorkSessionForKey(key,workType,workDescription,workSetId,'',workloadScore,document.getElementById('punchInWorkloadScore').value,pendingPunchPreset?.approvedSwitchId);
           if(!started)return;
           const punchBackdrop=document.getElementById('punchInModalBackdrop');punchBackdrop.classList.remove('open');punchBackdrop.classList.remove('punch-in-targeted');
           pendingPunchTimerKey='';pendingPunchPreset=null;
@@ -7507,6 +7581,8 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
           if(document.getElementById('punchInModalBackdrop').classList.contains('open'))updatePunchInSubmitState();
           renderQueue();
           renderBoard();
+          renderActiveJobBar();
+          if(jobDetailsTicket){const job=jobs.find(item=>String(item.ticketNumber)===String(jobDetailsTicket));if(job)renderJobDetailsPunchControl(job)}
         }
       });
       document.addEventListener('click',e=>{const target=e.target instanceof Element?e.target:null;if(!target)return;const choice=target.closest('[data-workload-score-choice]');if(choice){const menu=choice.closest('[data-workload-score-menu]');const editor=(menu&&menu._workloadEditor)||(menu&&menu.closest('[data-workload-score-editor]'));const toggle=editor&&editor.querySelector('[data-workload-score-toggle]');const score=choice.getAttribute('data-workload-score-choice');if(editor&&menu){e.preventDefault();e.stopPropagation();closeWorkloadScoreMenu(editor,menu,toggle);saveInlineWorkloadScore(editor,score)}return}const toggle=target.closest('[data-workload-score-toggle]');if(toggle){const editor=toggle.closest('[data-workload-score-editor]');const menu=editor&&editor.querySelector('[data-workload-score-menu]');if(editor&&menu){e.preventDefault();e.stopPropagation();menu._workloadEditor=editor;if(menu.classList.contains('open'))closeWorkloadScoreMenu(editor,menu,toggle);else openWorkloadScoreMenu(editor,menu,toggle)}return}if(!target.closest('[data-workload-score-editor]')&&!target.closest('[data-workload-score-menu]'))closeAllWorkloadScoreMenus()});window.addEventListener('resize',()=>closeAllWorkloadScoreMenus());window.addEventListener('scroll',()=>closeAllWorkloadScoreMenus(),true);
