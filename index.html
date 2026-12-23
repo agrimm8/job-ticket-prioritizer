@@ -1577,6 +1577,49 @@
     #job-priority-app .service-detail-summary{font-size:12px;line-height:1.4;font-weight:500;white-space:normal}
     #job-priority-app .service-kpi-line{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:12px}
     #job-priority-app .service-kpi-line strong{white-space:nowrap}
+    #job-priority-app .financial-sku-picker{padding:9px 10px;border-bottom:1px solid light-dark(#e3e8ef,#454545)}
+    #job-priority-app .financial-sku-picker[hidden],#job-priority-app #skuCatalogForm[hidden],#job-priority-app #skuCatalogClientField[hidden],#job-priority-app .sku-catalog-client[hidden]{display:none!important}
+    #job-priority-app .financial-sku-controls{display:flex;align-items:center;gap:7px}
+    #job-priority-app .financial-sku-controls select{flex:1;min-width:0;width:0;margin:0;height:32px;font-size:11px}
+    #job-priority-app .financial-sku-controls button{font-size:10px;padding:6px 9px;white-space:nowrap;margin:0;min-height:32px}
+    #job-priority-app .financial-sku-message{font-size:10px;color:light-dark(#666,#bbb);margin-top:4px}
+    #job-priority-app .financial-sku-message:empty{display:none}
+    #job-priority-app .financial-description-cell{min-width:0;display:flex;flex-direction:column;gap:3px}
+    #job-priority-app .financial-description-cell input{width:100%}
+    #job-priority-app .financial-sku-label{display:block;font-size:9px;font-weight:800;color:light-dark(#246c4c,#8fd6ad);overflow-wrap:anywhere}
+    #job-priority-app #skuCatalogBackdrop{z-index:11000}
+    #job-priority-app .sku-catalog-modal{width:min(790px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+    #job-priority-app .sku-catalog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+    #job-priority-app .sku-catalog-header p{color:light-dark(#666,#bbb)}
+    #job-priority-app .sku-catalog-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #job-priority-app .sku-catalog-toolbar input{flex:1;min-width:180px}
+    #job-priority-app .sku-catalog-toolbar select{width:auto}
+    #job-priority-app .sku-catalog-toolbar input,#job-priority-app .sku-catalog-toolbar select,#job-priority-app .sku-catalog-form input:not([type=checkbox]),#job-priority-app .sku-catalog-form textarea,#job-priority-app .sku-catalog-form select{margin:0}
+    #job-priority-app .sku-catalog-toolbar button{white-space:nowrap}
+    #job-priority-app .sku-catalog-message{font-size:12px;min-height:18px;margin:8px 0;color:light-dark(#246c4c,#8fd6ad)}
+    #job-priority-app .sku-catalog-message.error{color:light-dark(#b42318,#ffa39a)}
+    #job-priority-app .sku-catalog-form{border:1px solid light-dark(#dfe5ec,#454545);border-radius:9px;padding:12px;margin:0 0 14px;background:light-dark(#f7f9fc,#292929)}
+    #job-priority-app .sku-catalog-form h4{margin:0 0 10px;font-size:13px}
+    #job-priority-app .sku-catalog-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    #job-priority-app .sku-catalog-fields label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;min-width:0}
+    #job-priority-app .sku-catalog-fields .sku-catalog-wide{grid-column:1/-1}
+    #job-priority-app #skuCatalogClientField{margin-top:10px}
+    #job-priority-app #skuCatalogClientField>label{font-size:11px;font-weight:700;display:block;margin-bottom:4px}
+    #job-priority-app .sku-catalog-clients{max-height:175px;overflow:auto;border:1px solid light-dark(#dfe5ec,#454545);border-radius:7px;padding:5px;margin-top:6px;background:light-dark(#fff,#202020)}
+    #job-priority-app .sku-catalog-client{display:flex;align-items:center;gap:8px;padding:5px 7px;margin:0;font-size:11px;cursor:pointer}
+    #job-priority-app .sku-catalog-client input{width:15px;height:15px;flex:0 0 auto;margin:0}
+    #job-priority-app .sku-catalog-form-actions{display:flex;gap:7px;padding-top:10px}
+    #job-priority-app .sku-catalog-list{border:1px solid light-dark(#dfe5ec,#454545);border-radius:9px;overflow:hidden}
+    #job-priority-app .sku-catalog-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px;border-bottom:1px solid light-dark(#e3e8ef,#454545)}
+    #job-priority-app .sku-catalog-row:last-child{border-bottom:0}
+    #job-priority-app .sku-catalog-row-info{font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+    #job-priority-app .sku-catalog-row-info small{font-size:10px;color:light-dark(#666,#bbb)}
+    #job-priority-app .sku-catalog-archived{font-size:10px;color:light-dark(#777,#bbb)}
+    #job-priority-app .sku-catalog-price{font-size:12px;text-align:right}
+    #job-priority-app .sku-catalog-row-actions{display:flex;gap:5px}
+    #job-priority-app .sku-catalog-row-actions button{font-size:10px;padding:6px 8px}
+    #job-priority-app .sku-catalog-empty{padding:12px;color:light-dark(#777,#bbb)}
+    @media(max-width:560px){#job-priority-app .sku-catalog-fields{grid-template-columns:1fr}#job-priority-app .sku-catalog-row{grid-template-columns:minmax(0,1fr) auto}#job-priority-app .sku-catalog-row-actions{grid-column:1/-1}}
     </style>
   <div class="wrap">
     <div class="top compact-top">
@@ -1625,6 +1668,7 @@
           <button class="secondary toolbar-dropdown-launch" id="revenueMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false">Revenue <span class="toolbar-dropdown-caret">▾</span></button>
           <div class="toolbar-dropdown-menu" id="revenueMenu" role="menu" aria-label="Revenue menu">
             <button type="button" role="menuitem" id="revenueCalendarBtn">Revenue Calendar</button>
+            <button type="button" role="menuitem" id="skuCatalogMenuBtn">SKU Catalog</button>
             <button type="button" role="menuitem" id="overheadBtn">Overhead</button>
           </div>
         </div>
@@ -2234,6 +2278,25 @@ OVER 00:00:00</button>
         <div class="actions"><button class="secondary" id="closeCompletedMetricsBtn" type="button">Close</button></div>
       </div>
     </div>
+    <div class="timer-modal-backdrop" id="skuCatalogBackdrop" role="dialog" aria-modal="true" aria-labelledby="skuCatalogTitle">
+      <div class="timer-modal sku-catalog-modal">
+        <div class="sku-catalog-header"><div><h3 id="skuCatalogTitle">SKU Catalog</h3><p>Save invoice items and choose which clients can use them.</p></div><button class="secondary" id="skuCatalogClose" type="button">Close</button></div>
+        <div class="sku-catalog-toolbar"><input id="skuCatalogSearch" type="search" placeholder="Search SKU, description or client…" aria-label="Search SKUs"><select id="skuCatalogFilter" aria-label="SKU status"><option value="active">Active</option><option value="archived">Archived</option><option value="all">All</option></select><button class="secondary" id="skuCatalogRetry" type="button">Refresh</button><button class="primary" id="skuCatalogAdd" type="button">+ New SKU</button></div>
+        <div id="skuCatalogMessage" class="sku-catalog-message" role="status"></div>
+        <form id="skuCatalogForm" class="sku-catalog-form" hidden>
+          <h4 id="skuCatalogFormTitle">New SKU</h4>
+          <div class="sku-catalog-fields">
+            <label>SKU<input id="skuCatalogCode" type="text" maxlength="100" required placeholder="e.g. DESIGN-UPDATE"></label>
+            <label>Default invoice amount ($)<input id="skuCatalogAmount" type="number" min="0" max="999999999.99" step="0.01" required placeholder="0.00"></label>
+            <label class="sku-catalog-wide">Invoice description<input id="skuCatalogDescription" type="text" maxlength="2000" required placeholder="Description on your invoice"></label>
+            <label class="sku-catalog-wide">Available to<select id="skuCatalogScope"><option value="all">All clients (global)</option><option value="selected">Selected clients only</option></select></label>
+          </div>
+          <div id="skuCatalogClientField" hidden><label for="skuCatalogClientSearch">Select clients</label><input id="skuCatalogClientSearch" type="search" placeholder="Find a client…"><div id="skuCatalogClients" class="sku-catalog-clients"></div></div>
+          <div class="sku-catalog-form-actions"><button class="primary" id="skuCatalogSave" type="submit">Save SKU</button><button class="secondary" id="skuCatalogCancel" type="button">Cancel</button></div>
+        </form>
+        <div id="skuCatalogList" class="sku-catalog-list"></div>
+      </div>
+    </div>
     <div class="timer-modal-backdrop" id="jobFinancialsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="jobFinancialsModalTitle">
       <div class="timer-modal financial-modal">
         <h3 id="jobFinancialsModalTitle">Job Income &amp; Expense</h3>
@@ -2245,6 +2308,7 @@ OVER 00:00:00</button>
         <div class="financial-grid">
           <section class="financial-panel">
             <div class="financial-panel-title">Income</div>
+            <div id="standaloneSkuPickerHolder"></div>
             <div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div>
             <div id="incomeFinancialRows"></div>
             <button class="secondary financial-add" id="addIncomeFinancialRowBtn" type="button">+ Add Income</button>
@@ -4028,19 +4092,221 @@ OVER 00:00:00</button>
         document.getElementById('overheadModalBackdrop').classList.add('open');
       }
 
+      let skuCatalogItems=[],skuCatalogProfiles=[],skuCatalogReady=false,skuCatalogPending=null,skuCatalogError='',skuCatalogEditId='',skuCatalogBusy=false;
+      function invoiceSkuMatchesJob(item,job){
+        if(!item.active||!job)return false;
+        if(item.scope==='all')return true;
+        const primary=String(job.primaryClientId||job.primaryClientID||job.clientId||'');
+        const secondary=String(job.secondaryClientId||'');
+        const keys=Array.isArray(item.clientKeys)?item.clientKeys:[];
+        return !!primary&&(keys.includes('primary:'+primary)||(!!secondary&&keys.includes('secondary:'+primary+':'+secondary)));
+      }
+      async function requestSkuCatalog(payload=null){
+        if(!d1FastPathReady())await refreshD1Authorization(true);
+        for(let attempt=0;attempt<2;attempt++){
+          const response=await fetch(String(d1FastPath.apiUrl||'').replace(/\/+$/,'')+'/billing/catalog',{
+            method:payload?'POST':'GET',cache:'no-store',
+            headers:{'Authorization':'Bearer '+d1FastPath.token,...(payload?{'Content-Type':'application/json'}:{})},
+            ...(payload?{body:JSON.stringify(payload)}:{})
+          });
+          if((response.status===401||response.status===403)&&attempt===0){await refreshD1Authorization(true);continue}
+          let data={};try{data=await response.json()}catch(ignore){}
+          if(!response.ok||!data.success)throw new Error(data.error||'Unable to connect to the SKU Catalog ('+response.status+').');
+          return data;
+        }
+        throw new Error('Unable to connect to the SKU Catalog.');
+      }
+      function loadSkuCatalog(force=false){
+        if(skuCatalogPending)return skuCatalogPending;
+        if(skuCatalogReady&&!force)return Promise.resolve();
+        skuCatalogError='';skuCatalogReady=false;
+        skuCatalogPending=requestSkuCatalog().then(data=>{
+          skuCatalogItems=Array.isArray(data.items)?data.items:[];skuCatalogProfiles=Array.isArray(data.profiles)?data.profiles:[];
+          skuCatalogReady=true;
+        }).catch(error=>{skuCatalogError=error.message||'Unable to load SKUs.';skuCatalogReady=false;throw error}).finally(()=>{
+          skuCatalogPending=null;refreshSkuPickers();
+        });
+        refreshSkuPickers();
+        return skuCatalogPending;
+      }
+      function financialSkuBadge(sku){return sku?'<span class="financial-sku-label">'+escapeHtml(sku)+'</span>':''}
+      function financialSkuPickerMarkup(ticket,editor){
+        return `<div class="financial-sku-picker" data-sku-picker data-sku-ticket="${escapeHtml(String(ticket||''))}" data-sku-editor="${editor}"><div class="financial-sku-controls"><select aria-label="Add income from SKU" data-sku-select disabled><option value="">Add from SKU…</option></select><button class="secondary" type="button" data-sku-manage>Manage SKUs</button></div><div class="financial-sku-message" data-sku-message aria-live="polite"></div></div>`;
+      }
+      function refreshSkuPickers(){
+        document.querySelectorAll('[data-sku-picker]').forEach(picker=>{
+          const select=picker.querySelector('[data-sku-select]'),message=picker.querySelector('[data-sku-message]');
+          const job=jobs.find(j=>String(j.ticketNumber||'')===picker.dataset.skuTicket);
+          const eligible=skuCatalogReady?skuCatalogItems.filter(item=>invoiceSkuMatchesJob(item,job)).sort((a,b)=>a.sku.localeCompare(b.sku,undefined,{numeric:true,sensitivity:'base'})):[];
+          select.replaceChildren(new Option('Add from SKU…',''));
+          eligible.forEach(item=>select.add(new Option(item.sku+' — '+item.description+' — '+formatCurrency(item.amountCents/100),item.id)));
+          select.disabled=!eligible.length;
+          message.textContent=skuCatalogError?'SKU Catalog unavailable. Open Manage SKUs to retry.':skuCatalogPending?'Loading SKUs…':skuCatalogReady&&!eligible.length?'No SKUs available for this client.':'';
+        });
+      }
+      function wireFinancialSkuPickers(holder){
+        const pickers=holder.querySelectorAll('[data-sku-picker]:not([hidden])');
+        if(!pickers.length)return;
+        pickers.forEach(picker=>{
+          if(picker.dataset.wired==='1')return;
+          picker.dataset.wired='1';
+          picker.querySelector('[data-sku-manage]').addEventListener('click',openSkuCatalog);
+          picker.querySelector('[data-sku-select]').addEventListener('change',event=>{
+            const select=event.currentTarget;
+            const job=jobs.find(j=>String(j.ticketNumber||'')===picker.dataset.skuTicket);
+            const item=skuCatalogItems.find(candidate=>candidate.id===select.value&&invoiceSkuMatchesJob(candidate,job));select.value='';
+            if(!item)return;
+            const isDetails=picker.dataset.skuEditor==='details';
+            if(isDetails?String(jobDetailsTicket)!==picker.dataset.skuTicket:jobFinancialsViewTicket!==jobFinancialsOriginTicket||String(jobFinancialsTicket)!==picker.dataset.skuTicket)return;
+            const target=isDetails?document.querySelector('#jobDetailsBody [data-job-details-financial-rows="Income"]'):document.getElementById('incomeFinancialRows');
+            if(!target)return;
+            const blank=Array.from(target.querySelectorAll('.financial-entry-row:not(.readonly)')).find(row=>!row.dataset.sku&&!row.querySelector('.financial-description').value.trim()&&!row.querySelector('.financial-amount').value.trim());
+            if(blank)blank.remove();
+            const entry={sku:item.sku,description:item.description,amount:item.amountCents/100};
+            if(isDetails)addJobDetailsFinancialRow('Income',entry);else {addFinancialRow('Income',entry);updateFinancialTotals()}
+          });
+        });
+        refreshSkuPickers();
+        if(!skuCatalogReady&&!skuCatalogPending&&!skuCatalogError)loadSkuCatalog().catch(()=>{});
+      }
+      function skuCatalogProfileLabel(profile){
+        if(!profile)return '';
+        const parent=skuCatalogProfiles.find(p=>p.primaryId===profile.primaryId&&!p.secondaryId);
+        return (profile.secondaryId?(parent?parent.name+' / ':'')+profile.name:profile.name+' (all client jobs)')+(profile.active?'':' (inactive)');
+      }
+      function setSkuCatalogMessage(message='',isError=false){
+        const el=document.getElementById('skuCatalogMessage');el.textContent=message;el.classList.toggle('error',isError);
+      }
+      function renderSkuCatalogList(){
+        const query=document.getElementById('skuCatalogSearch').value.trim().toLowerCase();
+        const mode=document.getElementById('skuCatalogFilter').value;
+        const rows=skuCatalogItems.filter(item=>(mode==='all'||(mode==='active'?item.active:!item.active))&&(!query||[item.sku,item.description,...item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key)))].join(' ').toLowerCase().includes(query))).sort((a,b)=>a.sku.localeCompare(b.sku,undefined,{numeric:true,sensitivity:'base'}));
+        document.getElementById('skuCatalogList').innerHTML=rows.length?rows.map(item=>{
+          const scope=item.scope==='all'?'All clients':item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key))||key).join(', ');
+          return `<div class="sku-catalog-row"><div class="sku-catalog-row-info"><strong>${escapeHtml(item.sku)}${item.active?'':' <span class="sku-catalog-archived">Archived</span>'}</strong><div>${escapeHtml(item.description)}</div><small>${escapeHtml(scope)}</small></div><strong class="sku-catalog-price">${escapeHtml(formatCurrency(item.amountCents/100))}</strong><div class="sku-catalog-row-actions"><button class="secondary" type="button" data-sku-edit="${escapeHtml(item.id)}">Edit</button><button class="secondary" type="button" data-sku-toggle="${escapeHtml(item.id)}">${item.active?'Archive':'Restore'}</button></div></div>`;
+        }).join(''):`<p class="sku-catalog-empty">${skuCatalogReady?'No matching SKUs.':'SKU Catalog is loading or unavailable.'}</p>`;
+        document.getElementById('skuCatalogAdd').disabled=!skuCatalogReady||skuCatalogBusy;
+        document.querySelectorAll('#skuCatalogList button').forEach(btn=>btn.disabled=skuCatalogBusy||!skuCatalogReady);
+      }
+      function renderSkuClientChoices(selectedKeys=[]){
+        const choices=document.getElementById('skuCatalogClients');
+        const selected=new Set(selectedKeys);
+        const profiles=skuCatalogProfiles.filter(p=>p.active||selected.has(p.key)).sort((a,b)=>skuCatalogProfileLabel(a).localeCompare(skuCatalogProfileLabel(b)));
+        choices.innerHTML=profiles.map(p=>`<label class="sku-catalog-client" data-client-label="${escapeHtml(skuCatalogProfileLabel(p).toLowerCase())}"><input type="checkbox" value="${escapeHtml(p.key)}" ${selected.has(p.key)?'checked':''}><span>${escapeHtml(skuCatalogProfileLabel(p))}</span></label>`).join('')||'<p class="sku-catalog-empty">No client profiles available.</p>';
+        document.getElementById('skuCatalogClientSearch').value='';
+      }
+      function syncSkuScope(){
+        document.getElementById('skuCatalogClientField').hidden=document.getElementById('skuCatalogScope').value!=='selected';
+      }
+      function editSkuCatalogItem(item=null){
+        if(!skuCatalogReady||skuCatalogBusy)return;
+        skuCatalogEditId=item?item.id:(window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():'sku-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+        document.getElementById('skuCatalogFormTitle').textContent=item?'Edit SKU':'New SKU';
+        document.getElementById('skuCatalogCode').value=item?item.sku:'';
+        document.getElementById('skuCatalogDescription').value=item?item.description:'';
+        document.getElementById('skuCatalogAmount').value=item?(item.amountCents/100).toFixed(2):'';
+        document.getElementById('skuCatalogScope').value=item?item.scope:'all';
+        renderSkuClientChoices(item?item.clientKeys:[]);syncSkuScope();
+        document.getElementById('skuCatalogForm').hidden=false;setSkuCatalogMessage();
+        document.getElementById('skuCatalogCode').focus();
+      }
+      function cancelSkuCatalogEdit(){if(skuCatalogBusy)return;skuCatalogEditId='';document.getElementById('skuCatalogForm').hidden=true;setSkuCatalogMessage()}
+      function updateSkuCatalogCache(item){
+        skuCatalogItems=skuCatalogItems.filter(existing=>existing.id!==item.id).concat(item);
+        refreshSkuPickers();renderSkuCatalogList();
+      }
+      function setSkuCatalogBusy(busy){
+        skuCatalogBusy=busy;
+        document.querySelectorAll('#skuCatalogForm input,#skuCatalogForm select,#skuCatalogForm textarea,#skuCatalogForm button,#skuCatalogClose,#skuCatalogRetry').forEach(el=>el.disabled=busy);
+        document.getElementById('skuCatalogSave').textContent=busy?'Saving…':'Save SKU';
+        renderSkuCatalogList();
+      }
+      async function saveSkuCatalogForm(event){
+        event.preventDefault();if(skuCatalogBusy||!skuCatalogEditId)return;
+        const sku=document.getElementById('skuCatalogCode').value.trim(),description=document.getElementById('skuCatalogDescription').value.trim(),amount=document.getElementById('skuCatalogAmount').value.trim(),scope=document.getElementById('skuCatalogScope').value;
+        const clientKeys=Array.from(document.querySelectorAll('#skuCatalogClients input:checked'),el=>el.value);
+        if(!sku||!description||!/^\d+(?:\.\d{1,2})?$/.test(amount)){setSkuCatalogMessage('Enter a SKU, description and a valid invoice amount (up to two decimal places).',true);return}
+        if(scope==='selected'&&!clientKeys.length){setSkuCatalogMessage('Choose at least one client.',true);return}
+        setSkuCatalogBusy(true);setSkuCatalogMessage();
+        try{
+          const data=await requestSkuCatalog({action:'save',id:skuCatalogEditId,sku,description,amountCents:Math.round(Number(amount)*100),scope,clientKeys});
+          updateSkuCatalogCache(data.item);document.getElementById('skuCatalogForm').hidden=true;skuCatalogEditId='';setSkuCatalogMessage('SKU saved.');
+        }catch(error){setSkuCatalogMessage(error.message,true)}
+        finally{setSkuCatalogBusy(false)}
+      }
+      async function toggleSkuCatalogItem(item){
+        if(skuCatalogBusy||!skuCatalogReady)return;
+        if(item.active&&!confirm('Archive '+item.sku+'? It will no longer appear in the invoice dropdown. Existing job entries will stay as they are.'))return;
+        setSkuCatalogBusy(true);setSkuCatalogMessage();
+        try{
+          const data=await requestSkuCatalog({action:'setActive',id:item.id,active:!item.active});
+          updateSkuCatalogCache(data.item);if(skuCatalogEditId===item.id){skuCatalogEditId='';document.getElementById('skuCatalogForm').hidden=true}
+          setSkuCatalogMessage(data.item.active?'SKU restored.':'SKU archived.');
+        }catch(error){setSkuCatalogMessage(error.message,true)}
+        finally{setSkuCatalogBusy(false)}
+      }
+      async function reloadSkuCatalog(){
+        if(skuCatalogBusy)return;
+        if(skuCatalogEditId){setSkuCatalogMessage('Save or cancel your SKU edit before refreshing.',true);return}
+        document.getElementById('skuCatalogAdd').disabled=true;
+        document.getElementById('skuCatalogRetry').disabled=true;
+        setSkuCatalogMessage('Loading SKU Catalog…');
+        try{const pending=loadSkuCatalog(true);renderSkuCatalogList();await pending;setSkuCatalogMessage()}
+        catch(error){setSkuCatalogMessage(error.message,true)}
+        finally{document.getElementById('skuCatalogRetry').disabled=false;renderSkuCatalogList()}
+      }
+      function openSkuCatalog(){
+        closeTopToolbarMenus();cancelSkuCatalogEdit();
+        document.getElementById('skuCatalogSearch').value='';
+        document.getElementById('skuCatalogFilter').value='active';
+        document.getElementById('skuCatalogBackdrop').classList.add('open');
+        renderSkuCatalogList();reloadSkuCatalog();
+      }
+      function closeSkuCatalog(){
+        if(skuCatalogBusy)return;
+        cancelSkuCatalogEdit();document.getElementById('skuCatalogBackdrop').classList.remove('open');
+      }
+      function wireSkuCatalogModal(){
+        const get=id=>document.getElementById(id);
+        get('skuCatalogMenuBtn').addEventListener('click',openSkuCatalog);
+        get('skuCatalogClose').addEventListener('click',closeSkuCatalog);
+        get('skuCatalogBackdrop').addEventListener('click',event=>{if(event.target===event.currentTarget)closeSkuCatalog()});
+        get('skuCatalogSearch').addEventListener('input',renderSkuCatalogList);
+        get('skuCatalogFilter').addEventListener('change',renderSkuCatalogList);
+        get('skuCatalogAdd').addEventListener('click',()=>editSkuCatalogItem());
+        get('skuCatalogScope').addEventListener('change',syncSkuScope);
+        get('skuCatalogClientSearch').addEventListener('input',event=>{
+          const q=event.currentTarget.value.trim().toLowerCase();
+          get('skuCatalogClients').querySelectorAll('[data-client-label]').forEach(label=>label.hidden=!label.dataset.clientLabel.includes(q));
+        });
+        get('skuCatalogCancel').addEventListener('click',cancelSkuCatalogEdit);
+        get('skuCatalogForm').addEventListener('submit',saveSkuCatalogForm);
+        get('skuCatalogRetry').addEventListener('click',reloadSkuCatalog);
+        get('skuCatalogList').addEventListener('click',event=>{
+          const edit=event.target.closest('[data-sku-edit]'),toggle=event.target.closest('[data-sku-toggle]');
+          const item=skuCatalogItems.find(item=>item.id===(edit?edit.dataset.skuEdit:toggle?toggle.dataset.skuToggle:''));
+          if(item&&edit)editSkuCatalogItem(item);else if(item&&toggle)toggleSkuCatalogItem(item);
+        });
+        document.addEventListener('keydown',event=>{
+          if(event.key==='Escape'&&get('skuCatalogBackdrop').classList.contains('open')){
+            event.preventDefault();event.stopImmediatePropagation();if(!skuCatalogBusy)closeSkuCatalog();
+          }
+        },true);
+      }
       function createFinancialRow(type,entry={}){
         const row=document.createElement('div');
         row.className='financial-entry-row';
         row.setAttribute('data-financial-type',type);
+        row.dataset.sku=type==='Income'?String(entry.sku||''):'';
         const amountValue=entry.amountText!==undefined?String(entry.amountText):(Number.isFinite(Number(entry.amount))&&entry.amount!==''?Number(entry.amount).toFixed(2):'');
-        row.innerHTML=`<input class="financial-description" type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"><input class="financial-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amountValue)}"><button class="financial-remove" type="button" aria-label="Remove row" title="Remove row">×</button>`;
+        row.innerHTML=`<div class="financial-description-cell">${financialSkuBadge(row.dataset.sku)}<input class="financial-description" type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"></div><input class="financial-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amountValue)}"><button class="financial-remove" type="button" aria-label="Remove row" title="Remove row">×</button>`;
         row.querySelectorAll('input').forEach(input=>input.addEventListener('input',updateFinancialTotals));
         row.querySelector('.financial-remove').addEventListener('click',()=>{row.remove();updateFinancialTotals()});
         return row;
       }
       function createReadonlyFinancialRow(entry){
         const row=document.createElement('div');row.className='financial-entry-row readonly';
-        row.innerHTML=`<span class="financial-readonly-description">${escapeHtml(entry.description||'—')}</span><span class="financial-readonly-amount">${escapeHtml(formatCurrency(entry.amount))}</span><span></span>`;
+        row.innerHTML=`<span class="financial-readonly-description">${financialSkuBadge(entry.sku)}${escapeHtml(entry.description||'—')}</span><span class="financial-readonly-amount">${escapeHtml(formatCurrency(entry.amount))}</span><span></span>`;
         return row;
       }
       function createReadonlyFinancialEmptyRow(){
@@ -4061,7 +4327,7 @@ OVER 00:00:00</button>
           if(!description&&!amountText)return;
           const amount=Number(amountText);
           if(validate&&(!description||amountText===''||!Number.isFinite(amount)||amount<0))throw new Error(`${type} rows need both a description and a valid amount.`);
-          if(description&&Number.isFinite(amount)&&amount>=0)entries.push({type,description,amount});
+          if(description&&Number.isFinite(amount)&&amount>=0)entries.push({type,description,amount,sku:type==='Income'?String(row.dataset.sku||''):''});
         });
         return entries;
       }
@@ -4083,7 +4349,7 @@ OVER 00:00:00</button>
       }
       function captureFinancialOriginDraft(){
         if(!jobFinancialsOriginTicket||jobFinancialsViewTicket!==jobFinancialsOriginTicket)return;
-        const capture=type=>Array.from(document.querySelectorAll(`#${type==='Income'?'incomeFinancialRows':'expenseFinancialRows'} .financial-entry-row:not(.readonly)`)).map(row=>({description:row.querySelector('.financial-description').value,amountText:row.querySelector('.financial-amount').value}));
+        const capture=type=>Array.from(document.querySelectorAll(`#${type==='Income'?'incomeFinancialRows':'expenseFinancialRows'} .financial-entry-row:not(.readonly)`)).map(row=>({description:row.querySelector('.financial-description').value,amountText:row.querySelector('.financial-amount').value,sku:String(row.dataset.sku||'')}));
         jobFinancialsOriginDraft={income:capture('Income'),expense:capture('Expense')};
       }
       function clientFinancialIdentity(job){
@@ -4126,6 +4392,8 @@ OVER 00:00:00</button>
         document.getElementById('backToCurrentFinancialBtn').classList.toggle('show',!isOrigin);
         document.getElementById('saveJobFinancialsBtn').style.display=isOrigin?'':'none';
         document.getElementById('moveFinancialJobToCompletedBtn').style.display=isOrigin&&String(job.status||'')!=='Completed'?'':'none';
+        const skuHolder=document.getElementById('standaloneSkuPickerHolder');
+        skuHolder.innerHTML=isOrigin?financialSkuPickerMarkup(ticket,'standalone'):'';
         document.getElementById('addIncomeFinancialRowBtn').style.display=isOrigin?'':'none';
         document.getElementById('addExpenseFinancialRowBtn').style.display=isOrigin?'':'none';
         document.getElementById('cancelJobFinancialsBtn').textContent=isOrigin?'Cancel':'Close';
@@ -4147,6 +4415,7 @@ OVER 00:00:00</button>
         previousBtn.dataset.targetTicket=index>0?String(history[index-1].ticketNumber||''):'';
         nextBtn.dataset.targetTicket=index>=0&&index<history.length-1?String(history[index+1].ticketNumber||''):'';
         updateFinancialTotals();
+        if(isOrigin)wireFinancialSkuPickers(skuHolder);
       }
       function openJobFinancialsModal(ticket){
         const job=jobs.find(j=>String(j.ticketNumber||'')===String(ticket));if(!job)return;
@@ -4699,8 +4968,8 @@ OVER 00:00:00</button>
       function renderJobDetailsFinancials(job){
         if(boardWarmActive&&!d1JobDetailsCacheReady)return '<div class="job-details-financials"><div class="job-details-financials-head"><div class="job-details-financials-title">Job Income &amp; Expenses</div></div><div class="job-details-financials-body"><div class="job-details-financial-empty">Financial records are loading from Google…</div></div></div>';
         const entries=financialEntriesForTicket(job.ticketNumber);const incomes=entries.filter(item=>item.type==='Income');const expenses=entries.filter(item=>item.type==='Expense');const summary=financialSummary(job.ticketNumber);
-        const rows=(type,list)=>{const values=list.length?list:[{}];return values.map(item=>{const amount=item.amountText!==undefined?String(item.amountText):(Number.isFinite(Number(item.amount))&&item.amount!==''?Number(item.amount).toFixed(2):'');return `<div class="financial-entry-row" data-job-details-financial-row="${type}"><input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(item.description||'')}"><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button></div>`}).join('')};
-        return `<div class="job-details-financials"><div class="job-details-financials-head"><div class="job-details-financials-title">Job Income &amp; Expenses</div></div><div class="job-details-financials-body"><div class="financial-grid job-details-financial-grid" data-job-details-financial-editor data-ticket="${escapeHtml(String(job.ticketNumber||''))}"><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Income</div><div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Income">${rows('Income',incomes)}</div><button class="secondary financial-add" data-job-details-financial-add="Income" type="button">+ Add Income</button><div class="financial-total-row"><span>Income Total</span><span class="financial-total-amount" data-job-details-financial-total="Income">${escapeHtml(formatCurrency(summary.income))}</span><span></span></div></section><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Expenses</div><div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Expense">${rows('Expense',expenses)}</div><button class="secondary financial-add" data-job-details-financial-add="Expense" type="button">+ Add Expense</button><div class="financial-total-row"><span>Expense Total</span><span class="financial-total-amount" data-job-details-financial-total="Expense">${escapeHtml(formatCurrency(summary.expenses))}</span><span></span></div></section></div><div class="financial-net"><span>Project Net Profit</span><span class="financial-net-value ${profitClass(summary.net)||'zero'}" data-job-details-financial-net>${escapeHtml(formatCurrency(summary.net))}</span></div><div class="job-details-financial-actions"><button class="secondary" data-job-details-financial-cancel type="button">Cancel</button><button class="primary" data-job-details-financial-save type="button" disabled>Save</button></div></div></div>`;
+        const rows=(type,list)=>{const values=list.length?list:[{}];return values.map(item=>{const amount=item.amountText!==undefined?String(item.amountText):(Number.isFinite(Number(item.amount))&&item.amount!==''?Number(item.amount).toFixed(2):'');return `<div class="financial-entry-row" data-job-details-financial-row="${type}" data-sku="${escapeHtml(type==='Income'?item.sku||'':'')}"><div class="financial-description-cell">${type==='Income'?financialSkuBadge(item.sku):''}<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(item.description||'')}"></div><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button></div>`}).join('')};
+        return `<div class="job-details-financials"><div class="job-details-financials-head"><div class="job-details-financials-title">Job Income &amp; Expenses</div></div><div class="job-details-financials-body"><div class="financial-grid job-details-financial-grid" data-job-details-financial-editor data-ticket="${escapeHtml(String(job.ticketNumber||''))}"><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Income</div>${financialSkuPickerMarkup(job.ticketNumber,'details')}<div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Income">${rows('Income',incomes)}</div><button class="secondary financial-add" data-job-details-financial-add="Income" type="button">+ Add Income</button><div class="financial-total-row"><span>Income Total</span><span class="financial-total-amount" data-job-details-financial-total="Income">${escapeHtml(formatCurrency(summary.income))}</span><span></span></div></section><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Expenses</div><div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Expense">${rows('Expense',expenses)}</div><button class="secondary financial-add" data-job-details-financial-add="Expense" type="button">+ Add Expense</button><div class="financial-total-row"><span>Expense Total</span><span class="financial-total-amount" data-job-details-financial-total="Expense">${escapeHtml(formatCurrency(summary.expenses))}</span><span></span></div></section></div><div class="financial-net"><span>Project Net Profit</span><span class="financial-net-value ${profitClass(summary.net)||'zero'}" data-job-details-financial-net>${escapeHtml(formatCurrency(summary.net))}</span></div><div class="job-details-financial-actions"><button class="secondary" data-job-details-financial-cancel type="button">Cancel</button><button class="primary" data-job-details-financial-save type="button" disabled>Save</button></div></div></div>`;
       }
       function readJobDetailsFinancialRows(type,validate=false){
         const editor=document.querySelector('#jobDetailsBody [data-job-details-financial-editor]');if(!editor)return [];
@@ -4711,7 +4980,7 @@ OVER 00:00:00</button>
           if(!description&&!amountText)return;
           const amount=Number(amountText);
           if(validate&&(!description||amountText===''||!Number.isFinite(amount)||amount<0))throw new Error(`${type} rows need both a description and a valid amount.`);
-          if(description&&amountText!==''&&Number.isFinite(amount)&&amount>=0)entries.push({type,description,amount});
+          if(description&&amountText!==''&&Number.isFinite(amount)&&amount>=0)entries.push({type,description,amount,sku:type==='Income'?String(row.dataset.sku||''):''});
         });
         return entries;
       }
@@ -4725,8 +4994,8 @@ OVER 00:00:00</button>
       function addJobDetailsFinancialRow(type,entry={}){
         const target=document.querySelector(`#jobDetailsBody [data-job-details-financial-rows="${type}"]`);if(!target)return;
         const amount=entry.amountText!==undefined?String(entry.amountText):(Number.isFinite(Number(entry.amount))&&entry.amount!==''?Number(entry.amount).toFixed(2):'');
-        const row=document.createElement('div');row.className='financial-entry-row';row.setAttribute('data-job-details-financial-row',type);
-        row.innerHTML=`<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button>`;
+        const row=document.createElement('div');row.className='financial-entry-row';row.setAttribute('data-job-details-financial-row',type);row.dataset.sku=type==='Income'?String(entry.sku||''):'';
+        row.innerHTML=`<div class="financial-description-cell">${financialSkuBadge(row.dataset.sku)}<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"></div><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button>`;
         target.appendChild(row);wireJobDetailsFinancialRow(row);updateJobDetailsFinancialTotals();row.querySelector('[data-job-details-financial-description]').focus();
       }
       function wireJobDetailsFinancialRow(row){
@@ -4806,7 +5075,7 @@ OVER 00:00:00</button>
         body.innerHTML=`<div class="job-details-layout"><div class="job-details-tabs" role="tablist" aria-label="Job Details sections"><button class="job-details-tab${tab==='work'?' active':''}" type="button" role="tab" data-job-details-tab="work" aria-selected="${tab==='work'?'true':'false'}">Work</button><button class="job-details-tab${tab==='financials'?' active':''}" type="button" role="tab" data-job-details-tab="financials" aria-selected="${tab==='financials'?'true':'false'}">Financials</button><button class="job-details-tab${tab==='activity'?' active':''}" type="button" role="tab" data-job-details-tab="activity" aria-selected="${tab==='activity'?'true':'false'}">Activity</button></div><div class="job-details-tab-panels"><section class="job-details-tab-panel job-details-pane job-details-pane-right${tab==='work'?' active':''}" data-job-details-tab-panel="work" role="tabpanel"><div class="job-details-work-tab-inner">${jobDetailsActiveJobBarMarkup(job)}<div>${jobDetailsFollowUpDateMarkup(job)}</div><div class="job-details-work-overview">${renderJobDetailsGeneralNotes(job)}${renderJobDetailsJobNotes(job)}<div class="job-details-time-summary-card"><div class="job-details-time-summary-title">Time Summary</div>${jobDetailsAccumulatedMarkup(job)}${jobDetailsTimeSummaryMarkup(job,changeOrders)}</div></div><div class="job-details-history">${changeOrders.map(number=>jobDetailsSectionMarkup(job,'change-order',number)).join('')}${jobDetailsSectionMarkup(job,'initial')}</div></div></section><section class="job-details-tab-panel${tab==='financials'?' active':''}" data-job-details-tab-panel="financials" role="tabpanel"><div class="job-details-financials-tab-inner">${renderJobDetailsPricingNotes(job)}${renderJobDetailsInvoiceBox(job)}${renderJobDetailsFinancials(job)}</div></section><section class="job-details-tab-panel${tab==='activity'?' active':''}" data-job-details-tab-panel="activity" role="tabpanel"><div class="job-details-activity-tab-inner">${jobDetailsActivityMarkup(job)}</div></section></div></div>`;
         const holder=body;attachEmailDownloadHandlers(holder);wireWorkloadScoreEditors(holder);
         const jobNotesEditor=holder.querySelector('#jobDetailsJobNotesEditor');const jobNotesSave=holder.querySelector('#jobDetailsSaveJobNotesBtn');if(jobNotesEditor&&jobNotesSave){wireRichJobNotesEditor(jobNotesEditor);jobNotesEditor.dataset.initialValue=richJobNotesValue(jobNotesEditor);jobNotesEditor.addEventListener('input',()=>{jobNotesSave.disabled=richJobNotesValue(jobNotesEditor)===String(jobNotesEditor.dataset.initialValue||'')});jobNotesSave.addEventListener('click',()=>saveRichJobNotes(job,jobNotesEditor,jobNotesSave));if(boardWarmActive&&!d1JobDetailsCacheReady){jobNotesEditor.setAttribute('contenteditable','false');jobNotesSave.disabled=true;jobNotesEditor.parentElement.querySelectorAll('[data-rich-command]').forEach(btn=>btn.disabled=true)}}
-        const setJobDetailsTab=nextTab=>{if(!['work','financials','activity'].includes(nextTab))return;jobDetailsActiveTab=nextTab;holder.querySelectorAll('[data-job-details-tab]').forEach(btn=>{const active=btn.getAttribute('data-job-details-tab')===nextTab;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')});holder.querySelectorAll('[data-job-details-tab-panel]').forEach(panel=>panel.classList.toggle('active',panel.getAttribute('data-job-details-tab-panel')===nextTab));if(nextTab==='activity'){const activity=holder.querySelector('[data-job-activity-details]');if(activity){activity.dataset.loaded='0';loadJobActivity(activity)}}};
+        const setJobDetailsTab=nextTab=>{if(!['work','financials','activity'].includes(nextTab))return;jobDetailsActiveTab=nextTab;holder.querySelectorAll('[data-job-details-tab]').forEach(btn=>{const active=btn.getAttribute('data-job-details-tab')===nextTab;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')});holder.querySelectorAll('[data-job-details-tab-panel]').forEach(panel=>panel.classList.toggle('active',panel.getAttribute('data-job-details-tab-panel')===nextTab));if(nextTab==='financials')wireFinancialSkuPickers(holder);if(nextTab==='activity'){const activity=holder.querySelector('[data-job-activity-details]');if(activity){activity.dataset.loaded='0';loadJobActivity(activity)}}};
         holder.querySelectorAll('[data-job-details-tab]').forEach(btn=>btn.addEventListener('click',()=>setJobDetailsTab(btn.getAttribute('data-job-details-tab'))));
         if(tab==='activity'){const activityDetails=holder.querySelector('[data-job-activity-details]');if(activityDetails&&activityDetails.dataset.loaded!=='1')loadJobActivity(activityDetails)}
         holder.querySelectorAll('[data-job-details-cancel-co]').forEach(btn=>btn.addEventListener('click',()=>cancelJobDetailsChangeOrder(btn)));
@@ -4815,6 +5084,7 @@ OVER 00:00:00</button>
         wireClientField('jobDetailsClientGeneral','jobDetailsSaveGeneralNotesBtn','jobDetailsCancelGeneralNotesBtn','general');
         wireClientField('jobDetailsClientPricing','jobDetailsSavePricingNotesBtn','jobDetailsCancelPricingNotesBtn','pricing');
         holder.querySelectorAll('[data-job-details-financial-row]').forEach(wireJobDetailsFinancialRow);
+        if(tab==='financials')wireFinancialSkuPickers(holder);
         holder.querySelectorAll('[data-job-details-financial-add]').forEach(btn=>btn.addEventListener('click',()=>addJobDetailsFinancialRow(btn.getAttribute('data-job-details-financial-add'))));
         holder.querySelectorAll('[data-job-details-financial-save]').forEach(btn=>btn.addEventListener('click',()=>saveJobDetailsFinancials(job)));
         holder.querySelectorAll('[data-job-details-financial-cancel]').forEach(btn=>btn.addEventListener('click',()=>{jobDetailsFinancialsDirty=false;renderJobDetailsModal()}));
@@ -7087,6 +7357,7 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
       document.getElementById('closeBackupModalBtn').addEventListener('click',()=>document.getElementById('backupModalBackdrop').classList.remove('open'));
       document.getElementById('closeBackupFooterBtn').addEventListener('click',()=>document.getElementById('backupModalBackdrop').classList.remove('open'));
       document.getElementById('backupModalBackdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open')});
+      wireSkuCatalogModal();
       document.getElementById('revenueCalendarBtn').addEventListener('click',openRevenueCalendar);
       document.getElementById('revenueCalendarPreviousBtn').addEventListener('click',()=>{revenueCalendarMonthKey=shiftRevenueCalendarMonth(revenueCalendarMonthKey,-1);revenueCalendarSelectedDate=revenueCalendarMonthKey+'-01';renderRevenueCalendar();loadRevenueCalendarMonth(revenueCalendarMonthKey).catch(error=>{renderRevenueCalendar();alert(error.message)})});
       document.getElementById('revenueCalendarNextBtn').addEventListener('click',()=>{revenueCalendarMonthKey=shiftRevenueCalendarMonth(revenueCalendarMonthKey,1);revenueCalendarSelectedDate=revenueCalendarMonthKey+'-01';renderRevenueCalendar();loadRevenueCalendarMonth(revenueCalendarMonthKey).catch(error=>{renderRevenueCalendar();alert(error.message)})});
