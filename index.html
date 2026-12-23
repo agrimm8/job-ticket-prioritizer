@@ -1603,6 +1603,9 @@
     #job-priority-app .sku-catalog-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     #job-priority-app .sku-catalog-fields label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;min-width:0}
     #job-priority-app .sku-catalog-fields .sku-catalog-wide{grid-column:1/-1}
+    #job-priority-app #skuCatalogCategoryField[hidden]{display:none!important}
+    #job-priority-app .sku-catalog-category-hint{font-weight:400;color:light-dark(#666,#bbb)}
+    #job-priority-app #skuCatalogCode[readonly]{background:light-dark(#edf0f2,#333)}
     #job-priority-app #skuCatalogClientField{margin-top:10px}
     #job-priority-app #skuCatalogClientField>label{font-size:11px;font-weight:700;display:block;margin-bottom:4px}
     #job-priority-app .sku-catalog-clients{max-height:175px;overflow:auto;border:1px solid light-dark(#dfe5ec,#454545);border-radius:7px;padding:5px;margin-top:6px;background:light-dark(#fff,#202020)}
@@ -2288,7 +2291,8 @@ OVER 00:00:00</button>
         <form id="skuCatalogForm" class="sku-catalog-form" hidden>
           <h4 id="skuCatalogFormTitle">New SKU</h4>
           <div class="sku-catalog-fields">
-            <label>SKU<input id="skuCatalogCode" type="text" maxlength="100" required placeholder="e.g. DESIGN-UPDATE"></label>
+            <label class="sku-catalog-wide" id="skuCatalogCategoryField">Category<select id="skuCatalogCategory"><option value="">Choose category…</option><option value="1">1 — Direct Client Design Fees</option><option value="3">3 — Secondary Client Design Fees</option><option value="5">5 — Consulting Fees</option><option value="7">7 — Outsourcing Fees</option><option value="manual">Other / Manual SKU</option></select><small class="sku-catalog-category-hint">Choose a category to assign its next sequential SKU number.</small></label>
+            <label>SKU<input id="skuCatalogCode" type="text" maxlength="100" required placeholder="Select a category first"></label>
             <label>Default invoice amount ($)<input id="skuCatalogAmount" type="number" min="0" max="999999999.99" step="0.01" required placeholder="0.00"></label>
             <label class="sku-catalog-wide">Invoice description<input id="skuCatalogDescription" type="text" maxlength="2000" required placeholder="Description on your invoice"></label>
             <label class="sku-catalog-wide">Available to<select id="skuCatalogScope"><option value="all">All clients (global)</option><option value="selected">Selected clients only</option></select></label>
@@ -4235,17 +4239,43 @@ OVER 00:00:00</button>
       function syncSkuScope(){
         document.getElementById('skuCatalogClientField').hidden=document.getElementById('skuCatalogScope').value!=='selected';
       }
+      function nextSkuCategoryNumber(category,items=skuCatalogItems){
+        if(!/^[1357]$/.test(String(category)))return '';
+        const prefix=String(category),first=Number(prefix)*1000+1,last=Number(prefix)*1000+999;
+        let highest=first-1;
+        for(const item of items){
+          const sku=String(item.sku||'').trim();
+          if(/^\d{4}$/.test(sku)&&sku.startsWith(prefix))highest=Math.max(highest,Number(sku));
+        }
+        return highest<last?String(highest+1):'';
+      }
+      function applySkuCatalogCategory(){
+        const category=document.getElementById('skuCatalogCategory').value;
+        const code=document.getElementById('skuCatalogCode');
+        code.readOnly=category!=='manual';
+        code.value=nextSkuCategoryNumber(category);
+        code.placeholder=category==='manual'?'Enter SKU':category?'Next sequential SKU':'Select a category first';
+        if(category&&category!=='manual'&&!code.value){
+          setSkuCatalogMessage('This category has reached its four-digit limit. Choose another category or Manual SKU.',true);
+        }else{
+          setSkuCatalogMessage();
+        }
+      }
       function editSkuCatalogItem(item=null){
         if(!skuCatalogReady||skuCatalogBusy)return;
         skuCatalogEditId=item?item.id:(window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():'sku-'+Date.now()+'-'+Math.random().toString(36).slice(2));
         document.getElementById('skuCatalogFormTitle').textContent=item?'Edit SKU':'New SKU';
-        document.getElementById('skuCatalogCode').value=item?item.sku:'';
+        const category=document.getElementById('skuCatalogCategory'),code=document.getElementById('skuCatalogCode');
+        document.getElementById('skuCatalogCategoryField').hidden=!!item;
+        category.required=!item;category.value='';
+        code.readOnly=!item;code.value=item?item.sku:'';
+        code.placeholder=item?'Enter SKU':'Select a category first';
         document.getElementById('skuCatalogDescription').value=item?item.description:'';
         document.getElementById('skuCatalogAmount').value=item?(item.amountCents/100).toFixed(2):'';
         document.getElementById('skuCatalogScope').value=item?item.scope:'all';
         renderSkuClientChoices(item?item.clientKeys:[]);syncSkuScope();
         document.getElementById('skuCatalogForm').hidden=false;setSkuCatalogMessage();
-        document.getElementById('skuCatalogCode').focus();
+        (item?code:category).focus();
       }
       function cancelSkuCatalogEdit(){if(skuCatalogBusy)return;skuCatalogEditId='';document.getElementById('skuCatalogForm').hidden=true;setSkuCatalogMessage()}
       function updateSkuCatalogCache(item){
@@ -4262,13 +4292,24 @@ OVER 00:00:00</button>
         event.preventDefault();if(skuCatalogBusy||!skuCatalogEditId)return;
         const sku=document.getElementById('skuCatalogCode').value.trim(),description=document.getElementById('skuCatalogDescription').value.trim(),amount=document.getElementById('skuCatalogAmount').value.trim(),scope=document.getElementById('skuCatalogScope').value;
         const clientKeys=readSkuCatalogSelectedClientKeys(document.getElementById('skuCatalogClients'));
+        const category=document.getElementById('skuCatalogCategoryField').hidden?'':document.getElementById('skuCatalogCategory').value;
+        if(category&&category!=='manual'&&!sku){setSkuCatalogMessage('No sequential SKU number is available in this category.',true);return}
         if(!sku||!description||!/^\d+(?:\.\d{1,2})?$/.test(amount)){setSkuCatalogMessage('Enter a SKU, description and a valid invoice amount (up to two decimal places).',true);return}
         if(scope==='selected'&&!clientKeys.length){setSkuCatalogMessage('Choose at least one client.',true);return}
         setSkuCatalogBusy(true);setSkuCatalogMessage();
         try{
           const data=await requestSkuCatalog({action:'save',id:skuCatalogEditId,sku,description,amountCents:Math.round(Number(amount)*100),scope,clientKeys});
           updateSkuCatalogCache(data.item);document.getElementById('skuCatalogForm').hidden=true;skuCatalogEditId='';setSkuCatalogMessage('SKU saved.');
-        }catch(error){setSkuCatalogMessage(error.message,true)}
+        }catch(error){
+          if(category&&category!=='manual'&&/SKU already exists/i.test(String(error.message||''))){
+            try{
+              await loadSkuCatalog(true);
+              applySkuCatalogCategory();
+              const replacement=document.getElementById('skuCatalogCode').value;
+              if(replacement)setSkuCatalogMessage('That SKU was already assigned. Next available SKU is '+replacement+'. Review and save again.',true);
+            }catch(refreshError){setSkuCatalogMessage(refreshError.message||'Unable to refresh the SKU Catalog.',true)}
+          }else setSkuCatalogMessage(error.message,true);
+        }
         finally{setSkuCatalogBusy(false)}
       }
       async function toggleSkuCatalogItem(item){
@@ -4311,6 +4352,7 @@ OVER 00:00:00</button>
         get('skuCatalogSearch').addEventListener('input',renderSkuCatalogList);
         get('skuCatalogFilter').addEventListener('change',renderSkuCatalogList);
         get('skuCatalogAdd').addEventListener('click',()=>editSkuCatalogItem());
+        get('skuCatalogCategory').addEventListener('change',applySkuCatalogCategory);
         get('skuCatalogScope').addEventListener('change',syncSkuScope);
         get('skuCatalogClients').addEventListener('change',event=>{
           if(event.target.matches('input[type="checkbox"][data-sku-primary]'))refreshSkuCatalogClientSelection(event.currentTarget,event.target);
