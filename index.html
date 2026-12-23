@@ -1608,6 +1608,8 @@
     #job-priority-app .sku-catalog-clients{max-height:175px;overflow:auto;border:1px solid light-dark(#dfe5ec,#454545);border-radius:7px;padding:5px;margin-top:6px;background:light-dark(#fff,#202020)}
     #job-priority-app .sku-catalog-client{display:flex;align-items:center;gap:8px;padding:5px 7px;margin:0;font-size:11px;cursor:pointer}
     #job-priority-app .sku-catalog-client input{width:15px;height:15px;flex:0 0 auto;margin:0}
+    #job-priority-app .sku-catalog-secondary-client{padding-left:27px}
+    #job-priority-app .sku-catalog-client-hint{font-size:11px;color:light-dark(#666,#bbb);margin:6px 0}
     #job-priority-app .sku-catalog-form-actions{display:flex;gap:7px;padding-top:10px}
     #job-priority-app .sku-catalog-list{border:1px solid light-dark(#dfe5ec,#454545);border-radius:9px;overflow:hidden}
     #job-priority-app .sku-catalog-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px;border-bottom:1px solid light-dark(#e3e8ef,#454545)}
@@ -2291,7 +2293,7 @@ OVER 00:00:00</button>
             <label class="sku-catalog-wide">Invoice description<input id="skuCatalogDescription" type="text" maxlength="2000" required placeholder="Description on your invoice"></label>
             <label class="sku-catalog-wide">Available to<select id="skuCatalogScope"><option value="all">All clients (global)</option><option value="selected">Selected clients only</option></select></label>
           </div>
-          <div id="skuCatalogClientField" hidden><label for="skuCatalogClientSearch">Select clients</label><input id="skuCatalogClientSearch" type="search" placeholder="Find a client…"><div id="skuCatalogClients" class="sku-catalog-clients"></div></div>
+          <div id="skuCatalogClientField" hidden><label for="skuCatalogClientSearch">Select clients</label><p class="sku-catalog-client-hint">Select a primary client to include all of its secondary clients, or select individual secondary clients.</p><input id="skuCatalogClientSearch" type="search" placeholder="Find a client…"><div id="skuCatalogClients" class="sku-catalog-clients"></div></div>
           <div class="sku-catalog-form-actions"><button class="primary" id="skuCatalogSave" type="submit">Save SKU</button><button class="secondary" id="skuCatalogCancel" type="button">Cancel</button></div>
         </form>
         <div id="skuCatalogList" class="sku-catalog-list"></div>
@@ -4188,11 +4190,46 @@ OVER 00:00:00</button>
         document.getElementById('skuCatalogAdd').disabled=!skuCatalogReady||skuCatalogBusy;
         document.querySelectorAll('#skuCatalogList button').forEach(btn=>btn.disabled=skuCatalogBusy||!skuCatalogReady);
       }
+      function skuCatalogClientSelectionState(choices){
+        const boxes=Array.from(choices.querySelectorAll('input[type="checkbox"][data-sku-primary]'));
+        const groups=new Map();
+        for(const box of boxes){
+          const id=box.dataset.skuPrimary;
+          if(!groups.has(id))groups.set(id,{parent:null,children:[]});
+          const group=groups.get(id);
+          if(box.dataset.skuSecondary==='1')group.children.push(box);else group.parent=box;
+        }
+        return {boxes,groups};
+      }
+      function refreshSkuCatalogClientSelection(choices,changed=null){
+        const {groups}=skuCatalogClientSelectionState(choices);
+        if(changed){
+          const group=groups.get(changed.dataset.skuPrimary);
+          if(group){
+            if(changed===group.parent)group.children.forEach(child=>{child.checked=changed.checked});
+            else if(group.parent?.checked&&!changed.checked)group.parent.checked=false;
+          }
+        }
+        for(const group of groups.values()){
+          if(group.parent)group.parent.indeterminate=!group.parent.checked&&group.children.some(child=>child.checked);
+        }
+      }
+      function readSkuCatalogSelectedClientKeys(choices){
+        const {boxes,groups}=skuCatalogClientSelectionState(choices);
+        // A primary assignment includes all of its children, including future secondary clients.
+        return boxes.filter(box=>box.checked&&(box.dataset.skuSecondary!=='1'||!groups.get(box.dataset.skuPrimary)?.parent?.checked)).map(box=>box.value);
+      }
       function renderSkuClientChoices(selectedKeys=[]){
         const choices=document.getElementById('skuCatalogClients');
         const selected=new Set(selectedKeys);
-        const profiles=skuCatalogProfiles.filter(p=>p.active||selected.has(p.key)).sort((a,b)=>skuCatalogProfileLabel(a).localeCompare(skuCatalogProfileLabel(b)));
-        choices.innerHTML=profiles.map(p=>`<label class="sku-catalog-client" data-client-label="${escapeHtml(skuCatalogProfileLabel(p).toLowerCase())}"><input type="checkbox" value="${escapeHtml(p.key)}" ${selected.has(p.key)?'checked':''}><span>${escapeHtml(skuCatalogProfileLabel(p))}</span></label>`).join('')||'<p class="sku-catalog-empty">No client profiles available.</p>';
+        const parents=new Map(skuCatalogProfiles.filter(p=>!p.secondaryId).map(p=>[p.primaryId,p]));
+        const parentSelected=p=>!!(p.secondaryId&&selected.has(parents.get(p.primaryId)?.key));
+        const profiles=skuCatalogProfiles.filter(p=>p.active||selected.has(p.key)||parentSelected(p)).sort((a,b)=>{
+          const parentA=parents.get(a.primaryId),parentB=parents.get(b.primaryId);
+          return (parentA?.name||a.name).localeCompare(parentB?.name||b.name)||a.primaryId.localeCompare(b.primaryId)||Number(!!a.secondaryId)-Number(!!b.secondaryId)||a.name.localeCompare(b.name);
+        });
+        choices.innerHTML=profiles.map(p=>`<label class="sku-catalog-client${p.secondaryId?' sku-catalog-secondary-client':''}" data-client-label="${escapeHtml(skuCatalogProfileLabel(p).toLowerCase())}"><input type="checkbox" data-sku-primary="${escapeHtml(p.primaryId)}" data-sku-secondary="${p.secondaryId?'1':'0'}" value="${escapeHtml(p.key)}" ${selected.has(p.key)||parentSelected(p)?'checked':''}><span>${escapeHtml(skuCatalogProfileLabel(p))}</span></label>`).join('')||'<p class="sku-catalog-empty">No client profiles available.</p>';
+        refreshSkuCatalogClientSelection(choices);
         document.getElementById('skuCatalogClientSearch').value='';
       }
       function syncSkuScope(){
@@ -4224,7 +4261,7 @@ OVER 00:00:00</button>
       async function saveSkuCatalogForm(event){
         event.preventDefault();if(skuCatalogBusy||!skuCatalogEditId)return;
         const sku=document.getElementById('skuCatalogCode').value.trim(),description=document.getElementById('skuCatalogDescription').value.trim(),amount=document.getElementById('skuCatalogAmount').value.trim(),scope=document.getElementById('skuCatalogScope').value;
-        const clientKeys=Array.from(document.querySelectorAll('#skuCatalogClients input:checked'),el=>el.value);
+        const clientKeys=readSkuCatalogSelectedClientKeys(document.getElementById('skuCatalogClients'));
         if(!sku||!description||!/^\d+(?:\.\d{1,2})?$/.test(amount)){setSkuCatalogMessage('Enter a SKU, description and a valid invoice amount (up to two decimal places).',true);return}
         if(scope==='selected'&&!clientKeys.length){setSkuCatalogMessage('Choose at least one client.',true);return}
         setSkuCatalogBusy(true);setSkuCatalogMessage();
@@ -4275,6 +4312,9 @@ OVER 00:00:00</button>
         get('skuCatalogFilter').addEventListener('change',renderSkuCatalogList);
         get('skuCatalogAdd').addEventListener('click',()=>editSkuCatalogItem());
         get('skuCatalogScope').addEventListener('change',syncSkuScope);
+        get('skuCatalogClients').addEventListener('change',event=>{
+          if(event.target.matches('input[type="checkbox"][data-sku-primary]'))refreshSkuCatalogClientSelection(event.currentTarget,event.target);
+        });
         get('skuCatalogClientSearch').addEventListener('input',event=>{
           const q=event.currentTarget.value.trim().toLowerCase();
           get('skuCatalogClients').querySelectorAll('[data-client-label]').forEach(label=>label.hidden=!label.dataset.clientLabel.includes(q));
