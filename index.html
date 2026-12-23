@@ -1588,7 +1588,7 @@
     #job-priority-app .financial-description-cell input{width:100%}
     #job-priority-app .financial-sku-label{display:block;font-size:9px;font-weight:800;color:light-dark(#246c4c,#8fd6ad);overflow-wrap:anywhere}
     #job-priority-app #skuCatalogBackdrop{z-index:11000}
-    #job-priority-app .sku-catalog-modal{width:min(790px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+    #job-priority-app .sku-catalog-modal{width:min(980px,calc(100vw - 32px));max-height:88vh;overflow:auto}
     #job-priority-app .sku-catalog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
     #job-priority-app .sku-catalog-header p{color:light-dark(#666,#bbb)}
     #job-priority-app .sku-catalog-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1614,17 +1614,30 @@
     #job-priority-app .sku-catalog-secondary-client{padding-left:27px}
     #job-priority-app .sku-catalog-client-hint{font-size:11px;color:light-dark(#666,#bbb);margin:6px 0}
     #job-priority-app .sku-catalog-form-actions{display:flex;gap:7px;padding-top:10px}
-    #job-priority-app .sku-catalog-list{border:1px solid light-dark(#dfe5ec,#454545);border-radius:9px;overflow:hidden}
-    #job-priority-app .sku-catalog-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px;border-bottom:1px solid light-dark(#e3e8ef,#454545)}
-    #job-priority-app .sku-catalog-row:last-child{border-bottom:0}
-    #job-priority-app .sku-catalog-row-info{font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
-    #job-priority-app .sku-catalog-row-info small{font-size:10px;color:light-dark(#666,#bbb)}
-    #job-priority-app .sku-catalog-archived{font-size:10px;color:light-dark(#777,#bbb)}
-    #job-priority-app .sku-catalog-price{font-size:12px;text-align:right}
-    #job-priority-app .sku-catalog-row-actions{display:flex;gap:5px}
-    #job-priority-app .sku-catalog-row-actions button{font-size:10px;padding:6px 8px}
-    #job-priority-app .sku-catalog-empty{padding:12px;color:light-dark(#777,#bbb)}
-    @media(max-width:560px){#job-priority-app .sku-catalog-fields{grid-template-columns:1fr}#job-priority-app .sku-catalog-row{grid-template-columns:minmax(0,1fr) auto}#job-priority-app .sku-catalog-row-actions{grid-column:1/-1}}
+    #job-priority-app .sku-catalog-list{border:1px solid light-dark(#dfe5ec,#454545);border-radius:8px;overflow-x:auto}
+    #job-priority-app .sku-catalog-table{width:100%;min-width:670px;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:12px}
+    #job-priority-app .sku-catalog-table col.sku-col-code{width:12%}
+    #job-priority-app .sku-catalog-table col.sku-col-name{width:29%}
+    #job-priority-app .sku-catalog-table col.sku-col-clients{width:31%}
+    #job-priority-app .sku-catalog-table col.sku-col-revenue{width:12%}
+    #job-priority-app .sku-catalog-table col.sku-col-edit{width:7%}
+    #job-priority-app .sku-catalog-table col.sku-col-archive{width:9%}
+    #job-priority-app .sku-catalog-table th,#job-priority-app .sku-catalog-table td{padding:7px 10px;vertical-align:middle;border-bottom:1px solid light-dark(#e3e8ef,#454545);border-right:1px solid light-dark(#e3e8ef,#454545);overflow-wrap:anywhere}
+    #job-priority-app .sku-catalog-table th{font-size:11px;font-weight:750;color:light-dark(#4b5563,#ddd);background:light-dark(#f3f5f7,#303030);white-space:nowrap}
+    #job-priority-app .sku-catalog-table th:last-child,#job-priority-app .sku-catalog-table td:last-child{border-right:0}
+    #job-priority-app .sku-catalog-table tbody tr:last-child td{border-bottom:0}
+    #job-priority-app .sku-catalog-table tbody tr:nth-child(even){background:light-dark(#fafbfc,#262626)}
+    #job-priority-app .sku-catalog-table tbody tr:hover{background:light-dark(#f0f5f3,#303a35)}
+    #job-priority-app .sku-catalog-table .sku-catalog-sku{font-weight:750;font-variant-numeric:tabular-nums}
+    #job-priority-app .sku-catalog-table .sku-catalog-clients-cell{color:light-dark(#555,#ccc)}
+    #job-priority-app .sku-catalog-archived{display:block;font-size:10px;font-weight:400;color:light-dark(#777,#bbb)}
+    #job-priority-app .sku-catalog-table .sku-catalog-price{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+    #job-priority-app .sku-catalog-table .sku-catalog-action-cell{text-align:center;white-space:nowrap;padding-left:5px;padding-right:5px}
+    #job-priority-app .sku-catalog-table button.sku-catalog-action{display:inline;padding:2px 0;min-height:0;font-size:11px;line-height:1.3;font-weight:650;background:transparent;border:0;border-radius:2px;color:light-dark(#176343,#a6dfbc);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+    #job-priority-app .sku-catalog-table button.sku-catalog-action:hover:not(:disabled){color:light-dark(#103d2a,#dcfce7)}
+    #job-priority-app .sku-catalog-table button.sku-catalog-action:disabled{opacity:.45;cursor:default}
+    #job-priority-app .sku-catalog-table .sku-catalog-empty,#job-priority-app .sku-catalog-empty{padding:12px;color:light-dark(#777,#bbb)}
+    @media(max-width:560px){#job-priority-app .sku-catalog-fields{grid-template-columns:1fr}}
     </style>
   <div class="wrap">
     <div class="top compact-top">
@@ -4192,10 +4205,11 @@ OVER 00:00:00</button>
         const query=document.getElementById('skuCatalogSearch').value.trim().toLowerCase();
         const mode=document.getElementById('skuCatalogFilter').value;
         const rows=skuCatalogItems.filter(item=>skuCatalogItemMatchesCategory(item,category)&&(mode==='all'||(mode==='active'?item.active:!item.active))&&(!query||[item.sku,item.description,...item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key)))].join(' ').toLowerCase().includes(query))).sort((a,b)=>a.sku.localeCompare(b.sku,undefined,{numeric:true,sensitivity:'base'}));
-        document.getElementById('skuCatalogList').innerHTML=rows.length?rows.map(item=>{
+        const body=rows.length?rows.map(item=>{
           const scope=item.scope==='all'?'All clients':item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key))||key).join(', ');
-          return `<div class="sku-catalog-row"><div class="sku-catalog-row-info"><strong>${escapeHtml(item.sku)}${item.active?'':' <span class="sku-catalog-archived">Archived</span>'}</strong><div>${escapeHtml(item.description)}</div><small>${escapeHtml(scope)}</small></div><strong class="sku-catalog-price">${escapeHtml(formatCurrency(item.amountCents/100))}</strong><div class="sku-catalog-row-actions"><button class="secondary" type="button" data-sku-edit="${escapeHtml(item.id)}">Edit</button><button class="secondary" type="button" data-sku-toggle="${escapeHtml(item.id)}">${item.active?'Archive':'Restore'}</button></div></div>`;
-        }).join(''):`<p class="sku-catalog-empty">${skuCatalogReady?'No matching SKUs.':'SKU Catalog is loading or unavailable.'}</p>`;
+          return `<tr><td class="sku-catalog-sku">${escapeHtml(item.sku)}${item.active?'':'<span class="sku-catalog-archived">Archived</span>'}</td><td>${escapeHtml(item.description)}</td><td class="sku-catalog-clients-cell">${escapeHtml(scope)}</td><td class="sku-catalog-price">${escapeHtml(formatCurrency(item.amountCents/100))}</td><td class="sku-catalog-action-cell"><button class="sku-catalog-action" type="button" data-sku-edit="${escapeHtml(item.id)}" aria-label="Edit SKU ${escapeHtml(item.sku)}">Edit</button></td><td class="sku-catalog-action-cell"><button class="sku-catalog-action" type="button" data-sku-toggle="${escapeHtml(item.id)}" aria-label="${item.active?'Archive':'Restore'} SKU ${escapeHtml(item.sku)}">${item.active?'Archive':'Restore'}</button></td></tr>`;
+        }).join(''):`<tr><td colspan="6" class="sku-catalog-empty">${skuCatalogReady?'No matching SKUs.':'SKU Catalog is loading or unavailable.'}</td></tr>`;
+        document.getElementById('skuCatalogList').innerHTML=`<table class="sku-catalog-table" aria-label="SKU Catalog"><colgroup><col class="sku-col-code"><col class="sku-col-name"><col class="sku-col-clients"><col class="sku-col-revenue"><col class="sku-col-edit"><col class="sku-col-archive"></colgroup><thead><tr><th scope="col">SKU</th><th scope="col">Product Name</th><th scope="col">Assigned Clients</th><th scope="col" class="sku-catalog-price">Revenue</th><th scope="col" class="sku-catalog-action-cell">Edit</th><th scope="col" class="sku-catalog-action-cell">Archive</th></tr></thead><tbody>${body}</tbody></table>`;
         document.getElementById('skuCatalogAdd').disabled=!skuCatalogReady||skuCatalogBusy;
         document.querySelectorAll('#skuCatalogList button').forEach(btn=>btn.disabled=skuCatalogBusy||!skuCatalogReady);
       }
