@@ -2286,7 +2286,7 @@ OVER 00:00:00</button>
     <div class="timer-modal-backdrop" id="skuCatalogBackdrop" role="dialog" aria-modal="true" aria-labelledby="skuCatalogTitle">
       <div class="timer-modal sku-catalog-modal">
         <div class="sku-catalog-header"><div><h3 id="skuCatalogTitle">SKU Catalog</h3><p>Save invoice items and choose which clients can use them.</p></div><button class="secondary" id="skuCatalogClose" type="button">Close</button></div>
-        <div class="sku-catalog-toolbar"><input id="skuCatalogSearch" type="search" placeholder="Search SKU, description or client…" aria-label="Search SKUs"><select id="skuCatalogFilter" aria-label="SKU status"><option value="active">Active</option><option value="archived">Archived</option><option value="all">All</option></select><button class="secondary" id="skuCatalogRetry" type="button">Refresh</button><button class="primary" id="skuCatalogAdd" type="button">+ New SKU</button></div>
+        <div class="sku-catalog-toolbar"><input id="skuCatalogSearch" type="search" placeholder="Search SKU, description or client…" aria-label="Search SKUs"><select id="skuCatalogCategoryFilter" aria-label="Filter SKU category"><option value="all">All categories</option><option value="1">1 — Direct Client Design</option><option value="3">3 — Secondary Client Design</option><option value="5">5 — Consulting</option><option value="7">7 — Outsourcing</option><option value="other">Other SKUs</option></select><select id="skuCatalogFilter" aria-label="SKU status"><option value="active">Active</option><option value="archived">Archived</option><option value="all">All</option></select><button class="secondary" id="skuCatalogRetry" type="button">Refresh</button><button class="primary" id="skuCatalogAdd" type="button">+ New SKU</button></div>
         <div id="skuCatalogMessage" class="sku-catalog-message" role="status"></div>
         <form id="skuCatalogForm" class="sku-catalog-form" hidden>
           <h4 id="skuCatalogFormTitle">New SKU</h4>
@@ -4183,10 +4183,15 @@ OVER 00:00:00</button>
       function setSkuCatalogMessage(message='',isError=false){
         const el=document.getElementById('skuCatalogMessage');el.textContent=message;el.classList.toggle('error',isError);
       }
+      function skuCatalogItemMatchesCategory(item,category){
+        const prefix=String(item.sku||'').trim().charAt(0);
+        return category==='all'||(category==='other'?!/^[1357]$/.test(prefix):prefix===category);
+      }
       function renderSkuCatalogList(){
+        const category=document.getElementById('skuCatalogCategoryFilter').value;
         const query=document.getElementById('skuCatalogSearch').value.trim().toLowerCase();
         const mode=document.getElementById('skuCatalogFilter').value;
-        const rows=skuCatalogItems.filter(item=>(mode==='all'||(mode==='active'?item.active:!item.active))&&(!query||[item.sku,item.description,...item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key)))].join(' ').toLowerCase().includes(query))).sort((a,b)=>a.sku.localeCompare(b.sku,undefined,{numeric:true,sensitivity:'base'}));
+        const rows=skuCatalogItems.filter(item=>skuCatalogItemMatchesCategory(item,category)&&(mode==='all'||(mode==='active'?item.active:!item.active))&&(!query||[item.sku,item.description,...item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key)))].join(' ').toLowerCase().includes(query))).sort((a,b)=>a.sku.localeCompare(b.sku,undefined,{numeric:true,sensitivity:'base'}));
         document.getElementById('skuCatalogList').innerHTML=rows.length?rows.map(item=>{
           const scope=item.scope==='all'?'All clients':item.clientKeys.map(key=>skuCatalogProfileLabel(skuCatalogProfiles.find(p=>p.key===key))||key).join(', ');
           return `<div class="sku-catalog-row"><div class="sku-catalog-row-info"><strong>${escapeHtml(item.sku)}${item.active?'':' <span class="sku-catalog-archived">Archived</span>'}</strong><div>${escapeHtml(item.description)}</div><small>${escapeHtml(scope)}</small></div><strong class="sku-catalog-price">${escapeHtml(formatCurrency(item.amountCents/100))}</strong><div class="sku-catalog-row-actions"><button class="secondary" type="button" data-sku-edit="${escapeHtml(item.id)}">Edit</button><button class="secondary" type="button" data-sku-toggle="${escapeHtml(item.id)}">${item.active?'Archive':'Restore'}</button></div></div>`;
@@ -4255,6 +4260,8 @@ OVER 00:00:00</button>
         code.readOnly=category!=='manual';
         code.value=nextSkuCategoryNumber(category);
         code.placeholder=category==='manual'?'Enter SKU':category?'Next sequential SKU':'Select a category first';
+        document.getElementById('skuCatalogCategoryFilter').value=/^[1357]$/.test(category)?category:'all';
+        renderSkuCatalogList();
         if(category&&category!=='manual'&&!code.value){
           setSkuCatalogMessage('This category has reached its four-digit limit. Choose another category or Manual SKU.',true);
         }else{
@@ -4337,6 +4344,7 @@ OVER 00:00:00</button>
         closeTopToolbarMenus();cancelSkuCatalogEdit();
         document.getElementById('skuCatalogSearch').value='';
         document.getElementById('skuCatalogFilter').value='active';
+        document.getElementById('skuCatalogCategoryFilter').value='all';
         document.getElementById('skuCatalogBackdrop').classList.add('open');
         renderSkuCatalogList();reloadSkuCatalog();
       }
@@ -4351,6 +4359,7 @@ OVER 00:00:00</button>
         get('skuCatalogBackdrop').addEventListener('click',event=>{if(event.target===event.currentTarget)closeSkuCatalog()});
         get('skuCatalogSearch').addEventListener('input',renderSkuCatalogList);
         get('skuCatalogFilter').addEventListener('change',renderSkuCatalogList);
+        get('skuCatalogCategoryFilter').addEventListener('change',renderSkuCatalogList);
         get('skuCatalogAdd').addEventListener('click',()=>editSkuCatalogItem());
         get('skuCatalogCategory').addEventListener('change',applySkuCatalogCategory);
         get('skuCatalogScope').addEventListener('change',syncSkuScope);
