@@ -7405,7 +7405,10 @@ They will remain available through Search and can be unarchived there.`);if(!ok)
         const clientName=String(client?.name||displayedClient||'').trim();
         if(!clientName||!description||!fullId)return '';
         const safePart=value=>value.replace(/[<>:"/\\|?*\x00-\x1F]+/g,'-').trim();
-        return safePart(clientName)+' - '+safePart(description)+' - '+fullId+'r1';
+        const [primaryJobId,secondaryId]=fullId.split('-');
+        const fileClientName=secondaryId?primaryJobId.slice(0,3)+' '+clientName:clientName;
+        const revisionId=primaryJobId+'r1'+(secondaryId?'-'+secondaryId:'');
+        return safePart(fileClientName)+' - '+safePart(description)+' - '+revisionId;
       }
       function updateJobDetailsFileNameCopy(job,loading=false){
         const btn=document.getElementById('jobDetailsCopyFileNameBtn');if(!btn)return;
