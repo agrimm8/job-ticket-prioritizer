@@ -780,8 +780,8 @@
     #job-priority-app .job-profit.negative{color:#b42318}
     #job-priority-app .job-profit.zero{color:#6b7280}
     #job-priority-app .financial-modal{width:min(900px,calc(100vw - 32px));max-height:88vh;overflow:auto}
-    #job-priority-app .financial-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
-    #job-priority-app .financial-panel{border:1px solid light-dark(#dfe5ec,#454545);border-radius:10px;overflow:hidden;background:light-dark(#fff,#242424)}
+    #job-priority-app .financial-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;margin-top:14px}
+    #job-priority-app .financial-panel{min-width:0;border:1px solid light-dark(#dfe5ec,#454545);border-radius:10px;overflow:hidden;background:light-dark(#fff,#242424)}
     #job-priority-app .financial-panel-title{font-size:14px;font-weight:800;padding:11px 13px;background:light-dark(#f7f9fc,#2f2f2f);border-bottom:1px solid light-dark(#e3e8ef,#454545)}
     #job-priority-app .financial-columns-head,#job-priority-app .financial-entry-row,#job-priority-app .financial-total-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 24px;gap:7px;align-items:center;padding:7px 10px}
     #job-priority-app .financial-columns-head{font-size:10px;font-weight:700;opacity:.7;border-bottom:1px solid light-dark(#edf0f4,#3b3b3b)}
@@ -1584,9 +1584,12 @@
     #job-priority-app .financial-sku-controls button{font-size:10px;padding:6px 9px;white-space:nowrap;margin:0;min-height:32px}
     #job-priority-app .financial-sku-message{font-size:10px;color:light-dark(#666,#bbb);margin-top:4px}
     #job-priority-app .financial-sku-message:empty{display:none}
-    #job-priority-app .financial-description-cell{min-width:0;display:flex;flex-direction:column;gap:3px}
-    #job-priority-app .financial-description-cell input{width:100%}
-    #job-priority-app .financial-sku-label{display:block;font-size:9px;font-weight:800;color:light-dark(#246c4c,#8fd6ad);overflow-wrap:anywhere}
+    #job-priority-app .financial-income-panel :is(.financial-columns-head,.financial-entry-row,.financial-total-row){grid-template-columns:48px minmax(0,1fr) 120px 24px}
+    #job-priority-app .financial-income-panel .financial-total-row > :first-child,#job-priority-app .financial-income-panel .financial-readonly-empty{grid-column:span 2}
+    #job-priority-app .financial-description{width:100%;min-width:0}
+    #job-priority-app .financial-sku-label{display:block;min-width:0;font-size:10px;font-weight:800;color:light-dark(#246c4c,#8fd6ad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:700px){#job-priority-app .financial-income-panel :is(.financial-columns-head,.financial-entry-row,.financial-total-row){grid-template-columns:42px minmax(0,1fr) 105px 22px}}
+    @media(max-width:420px){#job-priority-app .financial-income-panel :is(.financial-columns-head,.financial-entry-row,.financial-total-row){grid-template-columns:40px minmax(0,1fr) 80px 22px;gap:5px}#job-priority-app .financial-panel:not(.financial-income-panel) :is(.financial-columns-head,.financial-entry-row,.financial-total-row){grid-template-columns:minmax(0,1fr) 80px 22px;gap:5px}}
     #job-priority-app #skuCatalogBackdrop{z-index:11000}
     #job-priority-app .sku-catalog-modal{width:min(980px,calc(100vw - 32px));max-height:88vh;overflow:auto}
     #job-priority-app .sku-catalog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
@@ -2325,10 +2328,10 @@ OVER 00:00:00</button>
         <a class="financial-notes-link" id="jobFinancialsNotesLink">View Client Notes</a>
         <div class="financial-readonly-banner" id="jobFinancialsReadonlyBanner">Viewing another job for this client — read only.</div>
         <div class="financial-grid">
-          <section class="financial-panel">
+          <section class="financial-panel financial-income-panel">
             <div class="financial-panel-title">Income</div>
             <div id="standaloneSkuPickerHolder"></div>
-            <div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div>
+            <div class="financial-columns-head"><span>SKU</span><span>Description</span><span>Amount</span><span></span></div>
             <div id="incomeFinancialRows"></div>
             <button class="secondary financial-add" id="addIncomeFinancialRowBtn" type="button">+ Add Income</button>
             <div class="financial-total-row"><span>Income Total</span><span class="financial-total-amount" id="incomeFinancialTotal">$0.00</span><span></span></div>
@@ -4148,7 +4151,7 @@ OVER 00:00:00</button>
         refreshSkuPickers();
         return skuCatalogPending;
       }
-      function financialSkuBadge(sku){return sku?'<span class="financial-sku-label">'+escapeHtml(sku)+'</span>':''}
+      function financialSkuBadge(sku){const value=escapeHtml(sku||'');return '<span class="financial-sku-label" title="'+value+'">'+value+'</span>'}
       function financialSkuPickerMarkup(ticket,editor){
         return `<div class="financial-sku-picker" data-sku-picker data-sku-ticket="${escapeHtml(String(ticket||''))}" data-sku-editor="${editor}"><div class="financial-sku-controls"><select aria-label="Add income from SKU" data-sku-select disabled><option value="">Add from SKU…</option></select><button class="secondary" type="button" data-sku-manage>Manage SKUs</button></div><div class="financial-sku-message" data-sku-message aria-live="polite"></div></div>`;
       }
@@ -4404,14 +4407,14 @@ OVER 00:00:00</button>
         row.setAttribute('data-financial-type',type);
         row.dataset.sku=type==='Income'?String(entry.sku||''):'';
         const amountValue=entry.amountText!==undefined?String(entry.amountText):(Number.isFinite(Number(entry.amount))&&entry.amount!==''?Number(entry.amount).toFixed(2):'');
-        row.innerHTML=`<div class="financial-description-cell">${financialSkuBadge(row.dataset.sku)}<input class="financial-description" type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"></div><input class="financial-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amountValue)}"><button class="financial-remove" type="button" aria-label="Remove row" title="Remove row">×</button>`;
+        row.innerHTML=`${type==='Income'?financialSkuBadge(row.dataset.sku):''}<input class="financial-description" type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"><input class="financial-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amountValue)}"><button class="financial-remove" type="button" aria-label="Remove row" title="Remove row">×</button>`;
         row.querySelectorAll('input').forEach(input=>input.addEventListener('input',updateFinancialTotals));
         row.querySelector('.financial-remove').addEventListener('click',()=>{row.remove();updateFinancialTotals()});
         return row;
       }
       function createReadonlyFinancialRow(entry){
         const row=document.createElement('div');row.className='financial-entry-row readonly';
-        row.innerHTML=`<span class="financial-readonly-description">${financialSkuBadge(entry.sku)}${escapeHtml(entry.description||'—')}</span><span class="financial-readonly-amount">${escapeHtml(formatCurrency(entry.amount))}</span><span></span>`;
+        row.innerHTML=`${entry.type==='Income'?financialSkuBadge(entry.sku):''}<span class="financial-readonly-description">${escapeHtml(entry.description||'—')}</span><span class="financial-readonly-amount">${escapeHtml(formatCurrency(entry.amount))}</span><span></span>`;
         return row;
       }
       function createReadonlyFinancialEmptyRow(){
@@ -5073,8 +5076,8 @@ OVER 00:00:00</button>
       function renderJobDetailsFinancials(job){
         if(boardWarmActive&&!d1JobDetailsCacheReady)return '<div class="job-details-financials"><div class="job-details-financials-head"><div class="job-details-financials-title">Job Income &amp; Expenses</div></div><div class="job-details-financials-body"><div class="job-details-financial-empty">Financial records are loading from Google…</div></div></div>';
         const entries=financialEntriesForTicket(job.ticketNumber);const incomes=entries.filter(item=>item.type==='Income');const expenses=entries.filter(item=>item.type==='Expense');const summary=financialSummary(job.ticketNumber);
-        const rows=(type,list)=>{const values=list.length?list:[{}];return values.map(item=>{const amount=item.amountText!==undefined?String(item.amountText):(Number.isFinite(Number(item.amount))&&item.amount!==''?Number(item.amount).toFixed(2):'');return `<div class="financial-entry-row" data-job-details-financial-row="${type}" data-sku="${escapeHtml(type==='Income'?item.sku||'':'')}"><div class="financial-description-cell">${type==='Income'?financialSkuBadge(item.sku):''}<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(item.description||'')}"></div><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button></div>`}).join('')};
-        return `<div class="job-details-financials"><div class="job-details-financials-head"><div class="job-details-financials-title">Job Income &amp; Expenses</div></div><div class="job-details-financials-body"><div class="financial-grid job-details-financial-grid" data-job-details-financial-editor data-ticket="${escapeHtml(String(job.ticketNumber||''))}"><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Income</div>${financialSkuPickerMarkup(job.ticketNumber,'details')}<div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Income">${rows('Income',incomes)}</div><button class="secondary financial-add" data-job-details-financial-add="Income" type="button">+ Add Income</button><div class="financial-total-row"><span>Income Total</span><span class="financial-total-amount" data-job-details-financial-total="Income">${escapeHtml(formatCurrency(summary.income))}</span><span></span></div></section><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Expenses</div><div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Expense">${rows('Expense',expenses)}</div><button class="secondary financial-add" data-job-details-financial-add="Expense" type="button">+ Add Expense</button><div class="financial-total-row"><span>Expense Total</span><span class="financial-total-amount" data-job-details-financial-total="Expense">${escapeHtml(formatCurrency(summary.expenses))}</span><span></span></div></section></div><div class="financial-net"><span>Project Net Profit</span><span class="financial-net-value ${profitClass(summary.net)||'zero'}" data-job-details-financial-net>${escapeHtml(formatCurrency(summary.net))}</span></div><div class="job-details-financial-actions"><button class="secondary" data-job-details-financial-cancel type="button">Cancel</button><button class="primary" data-job-details-financial-save type="button" disabled>Save</button></div></div></div>`;
+        const rows=(type,list)=>{const values=list.length?list:[{}];return values.map(item=>{const amount=item.amountText!==undefined?String(item.amountText):(Number.isFinite(Number(item.amount))&&item.amount!==''?Number(item.amount).toFixed(2):'');return `<div class="financial-entry-row" data-job-details-financial-row="${type}" data-sku="${escapeHtml(type==='Income'?item.sku||'':'')}">${type==='Income'?financialSkuBadge(item.sku):''}<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(item.description||'')}"><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button></div>`}).join('')};
+        return `<div class="job-details-financials"><div class="job-details-financials-head"><div class="job-details-financials-title">Job Income &amp; Expenses</div></div><div class="job-details-financials-body"><div class="financial-grid job-details-financial-grid" data-job-details-financial-editor data-ticket="${escapeHtml(String(job.ticketNumber||''))}"><section class="financial-panel financial-income-panel"><div class="financial-panel-title job-details-financial-panel-title">Income</div>${financialSkuPickerMarkup(job.ticketNumber,'details')}<div class="financial-columns-head"><span>SKU</span><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Income">${rows('Income',incomes)}</div><button class="secondary financial-add" data-job-details-financial-add="Income" type="button">+ Add Income</button><div class="financial-total-row"><span>Income Total</span><span class="financial-total-amount" data-job-details-financial-total="Income">${escapeHtml(formatCurrency(summary.income))}</span><span></span></div></section><section class="financial-panel"><div class="financial-panel-title job-details-financial-panel-title">Expenses</div><div class="financial-columns-head"><span>Description</span><span>Amount</span><span></span></div><div data-job-details-financial-rows="Expense">${rows('Expense',expenses)}</div><button class="secondary financial-add" data-job-details-financial-add="Expense" type="button">+ Add Expense</button><div class="financial-total-row"><span>Expense Total</span><span class="financial-total-amount" data-job-details-financial-total="Expense">${escapeHtml(formatCurrency(summary.expenses))}</span><span></span></div></section></div><div class="financial-net"><span>Project Net Profit</span><span class="financial-net-value ${profitClass(summary.net)||'zero'}" data-job-details-financial-net>${escapeHtml(formatCurrency(summary.net))}</span></div><div class="job-details-financial-actions"><button class="secondary" data-job-details-financial-cancel type="button">Cancel</button><button class="primary" data-job-details-financial-save type="button" disabled>Save</button></div></div></div>`;
       }
       function readJobDetailsFinancialRows(type,validate=false){
         const editor=document.querySelector('#jobDetailsBody [data-job-details-financial-editor]');if(!editor)return [];
@@ -5100,7 +5103,7 @@ OVER 00:00:00</button>
         const target=document.querySelector(`#jobDetailsBody [data-job-details-financial-rows="${type}"]`);if(!target)return;
         const amount=entry.amountText!==undefined?String(entry.amountText):(Number.isFinite(Number(entry.amount))&&entry.amount!==''?Number(entry.amount).toFixed(2):'');
         const row=document.createElement('div');row.className='financial-entry-row';row.setAttribute('data-job-details-financial-row',type);row.dataset.sku=type==='Income'?String(entry.sku||''):'';
-        row.innerHTML=`<div class="financial-description-cell">${financialSkuBadge(row.dataset.sku)}<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"></div><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button>`;
+        row.innerHTML=`${type==='Income'?financialSkuBadge(row.dataset.sku):''}<input class="financial-description" data-job-details-financial-description type="text" placeholder="Description" value="${escapeHtml(entry.description||'')}"><input class="financial-amount" data-job-details-financial-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapeHtml(amount)}"><button class="financial-remove" data-job-details-financial-remove type="button" aria-label="Remove ${type.toLowerCase()} row" title="Remove row">×</button>`;
         target.appendChild(row);wireJobDetailsFinancialRow(row);updateJobDetailsFinancialTotals();row.querySelector('[data-job-details-financial-description]').focus();
       }
       function wireJobDetailsFinancialRow(row){
